@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Users, 
   Clock, 
@@ -39,6 +39,86 @@ export function formatTeacherName(raw: string): string {
   return `${firstName} ${lastName[0].toUpperCase()}.`;
 }
 
+interface AbsenceReasonInputProps {
+  value: string;
+  autoFocus?: boolean;
+  onCommit: (nextValue: string) => void;
+  ariaLabel: string;
+}
+
+const AbsenceReasonInput: React.FC<AbsenceReasonInputProps> = ({
+  value,
+  autoFocus = false,
+  onCommit,
+  ariaLabel,
+}) => {
+  const [localValue, setLocalValue] = useState(value);
+  const isFocusedRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
+  const latestCommittedRef = useRef(value);
+
+  useEffect(() => {
+    latestCommittedRef.current = value;
+    if (!isFocusedRef.current) {
+      setLocalValue(value);
+    }
+  }, [value]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const commitIfChanged = (val: string) => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    const trimmed = val.trim();
+    if (trimmed !== latestCommittedRef.current.trim()) {
+      latestCommittedRef.current = trimmed;
+      onCommit(trimmed);
+    }
+  };
+
+  return (
+    <input
+      type="text"
+      value={localValue}
+      autoFocus={autoFocus}
+      aria-label={ariaLabel}
+      placeholder="Gelmeme nedeni..."
+      title={localValue ? `Gelmeme nedeni: ${localValue}` : 'Gelmeme nedenini yazınız'}
+      onFocus={() => {
+        isFocusedRef.current = true;
+      }}
+      onChange={(e) => {
+        const next = e.target.value;
+        setLocalValue(next);
+        if (timerRef.current !== null) {
+          window.clearTimeout(timerRef.current);
+        }
+        timerRef.current = window.setTimeout(() => {
+          commitIfChanged(next);
+        }, 450);
+      }}
+      onBlur={(e) => {
+        isFocusedRef.current = false;
+        commitIfChanged(e.target.value);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.currentTarget.blur();
+        }
+      }}
+      className="w-28 px-2 py-1 bg-slate-950 border border-rose-500/50 rounded-md text-[11px] text-rose-100 placeholder-rose-300/40 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400/50 transition-all"
+    />
+  );
+};
+
 interface GroupsSectionProps {
   groups: TeacherGroup[];
   onUpdateGroup: (updatedGroup: TeacherGroup) => void;
@@ -74,6 +154,7 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
   const [transferTargetGroupId, setTransferTargetGroupId] = useState<string>('');
   const [preserveAttendanceOnTransfer, setPreserveAttendanceOnTransfer] = useState(true);
   const [transferNotice, setTransferNotice] = useState<string | null>(null);
+  const [lastMarkedAbsentKey, setLastMarkedAbsentKey] = useState<string | null>(null);
 
   const currentGroup = groups.find(g => g.id === selectedGroupId) || groups[0];
 
@@ -134,8 +215,10 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
       participants: currentGroup.participants.filter(p => p.id !== transferringParticipant.id)
     };
 
-    // 2. Prepare participant attendance for target group
+    // 2. Prepare participant attendance and absence records for target group
     let newAttendance: boolean[];
+    let newAbsentWeeks: boolean[];
+    let newAbsenceReasons: Record<string, string> = {};
     if (preserveAttendanceOnTransfer) {
       newAttendance = [...transferringParticipant.attendance];
       while (newAttendance.length < targetGroup.totalWeeks) {
@@ -144,13 +227,34 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
       if (newAttendance.length > targetGroup.totalWeeks) {
         newAttendance = newAttendance.slice(0, targetGroup.totalWeeks);
       }
+
+      newAbsentWeeks = [...(transferringParticipant.absentWeeks || [])];
+      while (newAbsentWeeks.length < targetGroup.totalWeeks) {
+        newAbsentWeeks.push(false);
+      }
+      if (newAbsentWeeks.length > targetGroup.totalWeeks) {
+        newAbsentWeeks = newAbsentWeeks.slice(0, targetGroup.totalWeeks);
+      }
+
+      if (transferringParticipant.absenceReasons) {
+        Object.entries(transferringParticipant.absenceReasons).forEach(([k, v]) => {
+          const idx = Number(k);
+          if (!Number.isNaN(idx) && idx < targetGroup.totalWeeks && v) {
+            newAbsenceReasons[k] = v;
+          }
+        });
+      }
     } else {
       newAttendance = Array(targetGroup.totalWeeks).fill(false);
+      newAbsentWeeks = Array(targetGroup.totalWeeks).fill(false);
+      newAbsenceReasons = {};
     }
 
     const transferredParticipant: Participant = {
       ...transferringParticipant,
-      attendance: newAttendance
+      attendance: newAttendance,
+      absentWeeks: newAbsentWeeks,
+      absenceReasons: newAbsenceReasons,
     };
 
     // 3. Add to target group (prevent duplicate)
@@ -240,9 +344,14 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
       while (newAtt.length < newTotal) {
         newAtt.push(false);
       }
+      const newAbsent = [...(p.absentWeeks || [])];
+      while (newAbsent.length < newTotal) {
+        newAbsent.push(false);
+      }
       return {
         ...p,
-        attendance: newAtt
+        attendance: newAtt,
+        absentWeeks: newAbsent,
       };
     });
 
@@ -257,10 +366,23 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
     if (!isAdmin || !currentGroup) return;
     if (currentGroup.totalWeeks <= 1) return;
     const newTotal = currentGroup.totalWeeks - 1;
-    const updatedParticipants = currentGroup.participants.map(p => ({
-      ...p,
-      attendance: p.attendance.slice(0, newTotal)
-    }));
+    const updatedParticipants = currentGroup.participants.map(p => {
+      const cleanedReasons: Record<string, string> = {};
+      if (p.absenceReasons) {
+        Object.entries(p.absenceReasons).forEach(([k, v]) => {
+          const idx = Number(k);
+          if (!Number.isNaN(idx) && idx < newTotal && v) {
+            cleanedReasons[k] = v;
+          }
+        });
+      }
+      return {
+        ...p,
+        attendance: p.attendance.slice(0, newTotal),
+        absentWeeks: (p.absentWeeks || []).slice(0, newTotal),
+        absenceReasons: cleanedReasons,
+      };
+    });
 
     const updatedDates = currentGroup.weekDates
       ? currentGroup.weekDates.slice(0, newTotal)
@@ -274,7 +396,7 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
     });
   };
 
-  const handleToggleAttendance = (participantId: string, weekIndex: number) => {
+  const handleMarkPresent = (participantId: string, weekIndex: number) => {
     if (!isAdmin) {
       onOpenAdminLogin();
       return;
@@ -283,8 +405,104 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
     const updatedParticipants = currentGroup.participants.map(p => {
       if (p.id === participantId) {
         const newAttendance = [...p.attendance];
-        newAttendance[weekIndex] = !newAttendance[weekIndex];
-        return { ...p, attendance: newAttendance };
+        while (newAttendance.length <= weekIndex) newAttendance.push(false);
+        const nextPresent = !newAttendance[weekIndex];
+        newAttendance[weekIndex] = nextPresent;
+
+        const newAbsentWeeks = [...(p.absentWeeks || [])];
+        while (newAbsentWeeks.length <= weekIndex) newAbsentWeeks.push(false);
+        if (nextPresent) {
+          newAbsentWeeks[weekIndex] = false;
+        }
+
+        const newReasons = { ...(p.absenceReasons || {}) };
+        if (nextPresent) {
+          delete newReasons[String(weekIndex)];
+        }
+
+        return {
+          ...p,
+          attendance: newAttendance,
+          absentWeeks: newAbsentWeeks,
+          absenceReasons: newReasons,
+        };
+      }
+      return p;
+    });
+
+    if (lastMarkedAbsentKey === `${participantId}-${weekIndex}`) {
+      setLastMarkedAbsentKey(null);
+    }
+
+    onUpdateGroup({
+      ...currentGroup,
+      participants: updatedParticipants
+    });
+  };
+
+  const handleMarkAbsent = (participantId: string, weekIndex: number) => {
+    if (!isAdmin) {
+      onOpenAdminLogin();
+      return;
+    }
+    if (!currentGroup) return;
+
+    let becameAbsent = false;
+    const updatedParticipants = currentGroup.participants.map(p => {
+      if (p.id === participantId) {
+        const newAttendance = [...p.attendance];
+        while (newAttendance.length <= weekIndex) newAttendance.push(false);
+
+        const newAbsentWeeks = [...(p.absentWeeks || [])];
+        while (newAbsentWeeks.length <= weekIndex) newAbsentWeeks.push(false);
+
+        const wasAbsent = Boolean(newAbsentWeeks[weekIndex]) || (!newAttendance[weekIndex] && Boolean(p.absenceReasons?.[String(weekIndex)]));
+        const nextAbsent = !wasAbsent;
+        becameAbsent = nextAbsent;
+
+        newAbsentWeeks[weekIndex] = nextAbsent;
+        if (nextAbsent) {
+          newAttendance[weekIndex] = false;
+        }
+
+        const newReasons = { ...(p.absenceReasons || {}) };
+        if (!nextAbsent) {
+          delete newReasons[String(weekIndex)];
+        }
+
+        return {
+          ...p,
+          attendance: newAttendance,
+          absentWeeks: newAbsentWeeks,
+          absenceReasons: newReasons,
+        };
+      }
+      return p;
+    });
+
+    setLastMarkedAbsentKey(becameAbsent ? `${participantId}-${weekIndex}` : null);
+
+    onUpdateGroup({
+      ...currentGroup,
+      participants: updatedParticipants
+    });
+  };
+
+  const handleSaveAbsenceReason = (participantId: string, weekIndex: number, reason: string) => {
+    if (!isAdmin || !currentGroup) return;
+    const updatedParticipants = currentGroup.participants.map(p => {
+      if (p.id === participantId) {
+        const newReasons = { ...(p.absenceReasons || {}) };
+        const trimmed = reason.trim();
+        if (trimmed) {
+          newReasons[String(weekIndex)] = trimmed;
+        } else {
+          delete newReasons[String(weekIndex)];
+        }
+        return {
+          ...p,
+          absenceReasons: newReasons,
+        };
       }
       return p;
     });
@@ -309,7 +527,9 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
       id: `p-${Date.now()}`,
       fullName: fullEnteredName,
       branch: '',
-      attendance: Array(currentGroup.totalWeeks).fill(false)
+      attendance: Array(currentGroup.totalWeeks).fill(false),
+      absentWeeks: Array(currentGroup.totalWeeks).fill(false),
+      absenceReasons: {},
     };
 
     onUpdateGroup({
@@ -359,7 +579,9 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
       id: `p-${Date.now()}-${idx}`,
       fullName: line.trim(),
       branch: '',
-      attendance: Array(currentGroup.totalWeeks).fill(false)
+      attendance: Array(currentGroup.totalWeeks).fill(false),
+      absentWeeks: Array(currentGroup.totalWeeks).fill(false),
+      absenceReasons: {},
     }));
 
     onUpdateGroup({
@@ -738,6 +960,22 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
                       </div>
                     )}
 
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 px-1">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 inline-flex items-center justify-center">
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </span>
+                        <span>Geldi</span>
+                      </span>
+                      <span className="text-slate-700">•</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 inline-flex items-center justify-center">
+                          <X className="w-2.5 h-2.5 stroke-[3]" />
+                        </span>
+                        <span>Gelmedi (işaretlendiğinde yanında gelmeme nedeni kutucuğu açılır)</span>
+                      </span>
+                    </div>
+
                     <div className="overflow-x-auto border border-slate-800 rounded-xl bg-slate-950/40">
                       <table className="w-full text-left text-xs">
                         <thead className="bg-slate-900/90 text-slate-400 font-semibold border-b border-slate-800">
@@ -946,24 +1184,49 @@ export const GroupsSection: React.FC<GroupsSectionProps> = ({
                                   )}
                                 </td>
                                 {Array.from({ length: currentGroup.totalWeeks }).map((_, wIdx) => {
-                                  const isAttended = p.attendance[wIdx];
+                                  const isAttended = Boolean(p.attendance[wIdx]);
+                                  const reasonText = p.absenceReasons?.[String(wIdx)] || '';
+                                  const isAbsent = !isAttended && (Boolean(p.absentWeeks?.[wIdx]) || reasonText.length > 0);
+                                  const cellKey = `${p.id}-${wIdx}`;
+
                                   return (
-                                    <td key={wIdx} className="py-3 px-2 text-center">
-                                      <button
-                                        onClick={() => handleToggleAttendance(p.id, wIdx)}
-                                        title={`${p.fullName} - ${wIdx + 1}. Hafta Katılımını Değiştir`}
-                                        className={`w-6 h-6 rounded-md inline-flex items-center justify-center transition-all ${
-                                          isAttended
-                                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30'
-                                            : 'bg-slate-900 text-slate-600 border border-slate-800 hover:border-slate-700'
-                                        }`}
-                                      >
-                                        {isAttended ? (
-                                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                                        ) : (
-                                          <span className="text-[10px] text-slate-600">•</span>
+                                    <td key={wIdx} className="py-2.5 px-2 text-center align-middle">
+                                      <div className="inline-flex items-center justify-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => handleMarkPresent(p.id, wIdx)}
+                                          title={`${p.fullName} - ${wIdx + 1}. Hafta: Geldi`}
+                                          className={`w-6 h-6 rounded-md inline-flex items-center justify-center transition-all shrink-0 ${
+                                            isAttended
+                                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30 shadow-sm'
+                                              : 'bg-slate-900 text-slate-500 border border-slate-800 hover:border-emerald-500/40 hover:text-emerald-400'
+                                          }`}
+                                        >
+                                          <Check className="w-3.5 h-3.5 stroke-[2.75]" />
+                                        </button>
+
+                                        <button
+                                          type="button"
+                                          onClick={() => handleMarkAbsent(p.id, wIdx)}
+                                          title={`${p.fullName} - ${wIdx + 1}. Hafta: Gelmedi`}
+                                          className={`w-6 h-6 rounded-md inline-flex items-center justify-center transition-all shrink-0 ${
+                                            isAbsent
+                                              ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40 hover:bg-rose-500/30 shadow-sm'
+                                              : 'bg-slate-900 text-slate-500 border border-slate-800 hover:border-rose-500/40 hover:text-rose-400'
+                                          }`}
+                                        >
+                                          <X className="w-3.5 h-3.5 stroke-[2.75]" />
+                                        </button>
+
+                                        {isAbsent && (
+                                          <AbsenceReasonInput
+                                            value={reasonText}
+                                            autoFocus={lastMarkedAbsentKey === cellKey}
+                                            ariaLabel={`${p.fullName} ${wIdx + 1}. hafta gelmeme nedeni`}
+                                            onCommit={(nextReason) => handleSaveAbsenceReason(p.id, wIdx, nextReason)}
+                                          />
                                         )}
-                                      </button>
+                                      </div>
                                     </td>
                                   );
                                 })}

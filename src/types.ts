@@ -16,7 +16,9 @@ export interface Participant {
   id: string;
   fullName: string;
   branch: string; // e.g. "Matematik", "Fen Bilimleri", "Türkçe"
-  attendance: boolean[]; // true/false for each week (1-8 or 1-10)
+  attendance: boolean[]; // true/false for each week (1-8 or 1-16)
+  absentWeeks?: boolean[]; // true when explicitly marked as "Gelmedi"
+  absenceReasons?: Record<string, string>; // key: weekIndex as string ("0", "1", ...), value: manual reason text
 }
 
 export interface WeekSession {

@@ -73,6 +73,32 @@ export function subscribeToGroups(
   return unsubscribe;
 }
 
+function sanitizeGroupForFirestore(group: TeacherGroup): TeacherGroup {
+  return {
+    ...group,
+    weekDates: group.weekDates || [],
+    notes: group.notes || '',
+    participants: (group.participants || []).map((p) => {
+      const cleanReasons: Record<string, string> = {};
+      if (p.absenceReasons && typeof p.absenceReasons === 'object') {
+        Object.entries(p.absenceReasons).forEach(([k, v]) => {
+          if (typeof v === 'string' && v.trim().length > 0) {
+            cleanReasons[k] = v;
+          }
+        });
+      }
+      return {
+        id: p.id,
+        fullName: p.fullName || '',
+        branch: p.branch || '',
+        attendance: Array.isArray(p.attendance) ? p.attendance.map(Boolean) : [],
+        absentWeeks: Array.isArray(p.absentWeeks) ? p.absentWeeks.map(Boolean) : [],
+        absenceReasons: cleanReasons,
+      };
+    }),
+  };
+}
+
 /**
  * Save or update a single teacher group in Firestore
  */
@@ -80,11 +106,7 @@ export async function saveGroupToFirestore(group: TeacherGroup): Promise<void> {
   const docRef = doc(db, GROUPS_COLLECTION, group.id);
   try {
     // Ensure plain serializable object without undefined
-    const cleanGroup: TeacherGroup = {
-      ...group,
-      weekDates: group.weekDates || [],
-      notes: group.notes || '',
-    };
+    const cleanGroup = sanitizeGroupForFirestore(group);
     await setDoc(docRef, cleanGroup, { merge: true });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `${GROUPS_COLLECTION}/${group.id}`);
@@ -100,11 +122,7 @@ export async function seedGroups(groups: TeacherGroup[]): Promise<void> {
     const batch = writeBatch(db);
     groups.forEach((grp) => {
       const docRef = doc(db, GROUPS_COLLECTION, grp.id);
-      batch.set(docRef, {
-        ...grp,
-        weekDates: grp.weekDates || [],
-        notes: grp.notes || '',
-      });
+      batch.set(docRef, sanitizeGroupForFirestore(grp));
     });
     await batch.commit();
   } catch (error) {

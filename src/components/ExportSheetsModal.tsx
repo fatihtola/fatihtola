@@ -21,6 +21,15 @@ interface ExportSheetsModalProps {
   selectedGroupId: string;
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
   isOpen,
   onClose,
@@ -89,7 +98,10 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
           ...(hasBranchData ? [p.branch || ''] : []),
           ...Array.from({ length: maxWeeks }).map((_, wIdx) => {
             if (wIdx >= grp.totalWeeks) return '-';
-            return p.attendance[wIdx] ? 'KATILDI' : 'KATILMADI';
+            if (p.attendance[wIdx]) return 'KATILDI';
+            const reason = (p.absenceReasons?.[String(wIdx)] || '').trim();
+            if (reason) return `GELMEDİ (${reason})`;
+            return p.absentWeeks?.[wIdx] ? 'GELMEDİ' : 'KATILMADI';
           }),
           `${attendedCount}/${totalW}`,
           `%${pct}`
@@ -135,7 +147,10 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
           ...(hasBranchData ? [`"${(p.branch || '').replace(/"/g, '""')}"`] : []),
           ...Array.from({ length: maxWeeks }).map((_, wIdx) => {
             if (wIdx >= grp.totalWeeks) return '"-"';
-            return p.attendance[wIdx] ? '"KATILDI"' : '"KATILMADI"';
+            if (p.attendance[wIdx]) return '"KATILDI"';
+            const reason = (p.absenceReasons?.[String(wIdx)] || '').trim();
+            if (reason) return `"GELMEDİ (${reason.replace(/"/g, '""')})"`;
+            return p.absentWeeks?.[wIdx] ? '"GELMEDİ"' : '"KATILMADI"';
           }),
           `"${attendedCount}/${totalW}"`,
           `"%${pct}"`
@@ -210,7 +225,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
       tableRows += `
         <tr style="background-color: #f1f5f9; font-weight: bold;">
           <td colspan="${colSpanTotal}" style="padding: 10px; border: 1px solid #cbd5e1; font-size: 13px; color: #1e293b;">
-            Grup ${grp.groupNumber}: ${grp.name} (${grp.day} ${grp.timeSlot} - ${grp.location})
+            Grup ${grp.groupNumber}: ${escapeHtml(grp.name)} (${escapeHtml(grp.day)} ${escapeHtml(grp.timeSlot)} - ${escapeHtml(grp.location)})
           </td>
         </tr>
       `;
@@ -235,20 +250,38 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
             if (w >= grp.totalWeeks) {
               attendanceCells += `<td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; color: #94a3b8;">-</td>`;
             } else {
-              const attended = p.attendance[w];
-              attendanceCells += `
-                <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: ${attended ? '#059669' : '#dc2626'}; background-color: ${attended ? '#ecfdf5' : '#fff'};">
-                  ${attended ? '✓' : '—'}
-                </td>
-              `;
+              const attended = Boolean(p.attendance[w]);
+              const reason = (p.absenceReasons?.[String(w)] || '').trim();
+              const isAbsent = !attended && (Boolean(p.absentWeeks?.[w]) || reason.length > 0);
+
+              if (attended) {
+                attendanceCells += `
+                  <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #059669; background-color: #ecfdf5;">
+                    ✓
+                  </td>
+                `;
+              } else if (isAbsent) {
+                attendanceCells += `
+                  <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; vertical-align: middle; color: #dc2626; background-color: #fef2f2; max-width: 110px;">
+                    <div style="font-weight: bold; line-height: 1.1;">✕</div>
+                    ${reason ? `<div style="font-size: 9px; font-weight: 500; color: #991b1b; margin-top: 2px; line-height: 1.2; word-break: break-word;">${escapeHtml(reason)}</div>` : ''}
+                  </td>
+                `;
+              } else {
+                attendanceCells += `
+                  <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #94a3b8; background-color: #fff;">
+                    —
+                  </td>
+                `;
+              }
             }
           }
 
           tableRows += `
             <tr>
               <td style="padding: 7px 8px; border: 1px solid #cbd5e1; text-align: center; font-size: 11px;">${idx + 1}</td>
-              <td style="padding: 7px 12px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 12px; color: #0f172a;">${displayName}</td>
-              ${hasBranchData ? `<td style="padding: 7px 10px; border: 1px solid #cbd5e1; font-size: 12px; color: #475569;">${p.branch || ''}</td>` : ''}
+              <td style="padding: 7px 12px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 12px; color: #0f172a;">${escapeHtml(displayName)}</td>
+              ${hasBranchData ? `<td style="padding: 7px 10px; border: 1px solid #cbd5e1; font-size: 12px; color: #475569;">${escapeHtml(p.branch || '')}</td>` : ''}
               ${attendanceCells}
               <td style="padding: 7px; border: 1px solid #cbd5e1; text-align: center; font-size: 11px; font-weight: 600;">${attendedCount}/${totalW} (%${pct})</td>
             </tr>
@@ -259,7 +292,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
 
     let weekHeadersHtml = '';
     for (let w = 0; w < maxWeeks; w++) {
-      const d = currentGroup?.weekDates?.[w] ? `<br><small style="font-size: 9px; font-weight: normal; color: #475569;">${currentGroup.weekDates[w]}</small>` : '';
+      const d = currentGroup?.weekDates?.[w] ? `<br><small style="font-size: 9px; font-weight: normal; color: #cbd5e1;">${escapeHtml(currentGroup.weekDates[w])}</small>` : '';
       weekHeadersHtml += `<th style="padding: 8px 4px; border: 1px solid #cbd5e1; text-align: center; font-size: 11px;">H${w + 1}${d}</th>`;
     }
 
@@ -268,7 +301,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
       <html lang="tr">
       <head>
         <meta charset="utf-8" />
-        <title>${titleText}</title>
+        <title>${escapeHtml(titleText)}</title>
         <style>
           body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 24px; color: #0f172a; background: #fff; }
           h1 { font-size: 18px; margin-bottom: 4px; color: #0f172a; }
@@ -278,7 +311,11 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
           .actions { margin-bottom: 16px; display: flex; gap: 8px; }
           button { padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; }
           button.print-btn { background: #2563eb; color: #fff; border-color: #2563eb; }
-          @media print { .actions { display: none; } body { padding: 0; } }
+          @media print {
+            @page { size: landscape; margin: 10mm; }
+            .actions { display: none; }
+            body { padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          }
         </style>
       </head>
       <body>
@@ -286,8 +323,8 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
           <button class="print-btn" onclick="window.print()">🖨️ Yazdır / PDF Kaydet</button>
           <button onclick="window.close()">Kapat</button>
         </div>
-        <h1>${titleText}</h1>
-        <div class="sub">Yapay Zekâ ve Eğitim Teknolojileri Atölyeleri • Öğretmen Katılım Çizelgesi (Tam İsim ve Soyisimli)</div>
+        <h1>${escapeHtml(titleText)}</h1>
+        <div class="sub">Yapay Zekâ ve Eğitim Teknolojileri Atölyeleri • Öğretmen Katılım Çizelgesi (${nameFormat === 'full' ? 'Tam İsim ve Soyisimli' : 'Ad S. Kısa Formatlı'})</div>
         <table>
           <thead>
             <tr>
@@ -551,11 +588,25 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
                                     <td key={wIdx} className="py-2 px-2 border-r border-slate-800 text-center text-slate-600">-</td>
                                   );
                                 }
-                                const isAttended = p.attendance[wIdx];
+                                const isAttended = Boolean(p.attendance[wIdx]);
+                                const reason = (p.absenceReasons?.[String(wIdx)] || '').trim();
+                                const isAbsent = !isAttended && (Boolean(p.absentWeeks?.[wIdx]) || reason.length > 0);
                                 return (
-                                  <td key={wIdx} className="py-2 px-2 border-r border-slate-800 text-center">
+                                  <td key={wIdx} className="py-2 px-2 border-r border-slate-800 text-center align-middle">
                                     {isAttended ? (
                                       <span className="text-emerald-400 font-bold">✓</span>
+                                    ) : isAbsent ? (
+                                      <div className="flex flex-col items-center justify-center gap-0.5">
+                                        <span className="text-rose-400 font-bold leading-none">✕</span>
+                                        {reason && (
+                                          <span
+                                            className="font-sans text-[10px] leading-tight text-rose-300 bg-rose-500/10 border border-rose-500/25 px-1.5 py-0.5 rounded max-w-[110px] break-words"
+                                            title={reason}
+                                          >
+                                            {reason}
+                                          </span>
+                                        )}
+                                      </div>
                                     ) : (
                                       <span className="text-slate-600 font-bold">―</span>
                                     )}
