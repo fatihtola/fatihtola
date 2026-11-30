@@ -292,8 +292,10 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
 
     let weekHeadersHtml = '';
     for (let w = 0; w < maxWeeks; w++) {
-      const d = currentGroup?.weekDates?.[w] ? `<br><small style="font-size: 9px; font-weight: normal; color: #cbd5e1;">${escapeHtml(currentGroup.weekDates[w])}</small>` : '';
-      weekHeadersHtml += `<th style="padding: 8px 4px; border: 1px solid #cbd5e1; text-align: center; font-size: 11px;">H${w + 1}${d}</th>`;
+      const d = currentGroup?.weekDates?.[w]
+        ? `<div style="display: inline-block; font-size: 14px; font-weight: 800; color: #0f172a; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; margin-top: 4px; line-height: 1.25; white-space: nowrap; letter-spacing: 0.01em;">${escapeHtml(currentGroup.weekDates[w])}</div>`
+        : '';
+      weekHeadersHtml += `<th style="padding: 8px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 13px; vertical-align: middle;"><div style="font-weight: 700;">H${w + 1}</div>${d}</th>`;
     }
 
     const html = `
@@ -541,9 +543,13 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
                     {Array.from({ length: maxWeeks }).map((_, wIdx) => {
                       const dateStr = currentGroup?.weekDates?.[wIdx];
                       return (
-                        <th key={wIdx} className="py-2 px-2 border-r border-slate-800 text-center min-w-[55px]">
+                        <th key={wIdx} className="py-2 px-2 border-r border-slate-800 text-center min-w-[78px]">
                           <div className="font-bold">H{wIdx + 1}</div>
-                          {dateStr && <div className="text-[9px] text-blue-400 font-normal">{dateStr}</div>}
+                          {dateStr && (
+                            <div className="inline-block text-xs text-white font-bold bg-blue-600/30 border border-blue-400/40 px-1.5 py-0.5 rounded mt-1 whitespace-nowrap">
+                              {dateStr}
+                            </div>
+                          )}
                         </th>
                       );
                     })}
