@@ -11,7 +11,7 @@ import {
   Info,
   UserCheck
 } from 'lucide-react';
-import { TeacherGroup } from '../types';
+import { TeacherGroup, Participant } from '../types';
 import { formatTeacherName } from './GroupsSection';
 
 interface ExportSheetsModalProps {
@@ -28,6 +28,24 @@ function escapeHtml(text: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function getAttendanceStats(p: Participant, totalWeeks: number) {
+  let attendedCount = 0;
+  let markedCount = 0;
+  for (let w = 0; w < totalWeeks; w++) {
+    const isAttended = Boolean(p.attendance[w]);
+    const reason = (p.absenceReasons?.[String(w)] || '').trim();
+    const isAbsent = !isAttended && (Boolean(p.absentWeeks?.[w]) || reason.length > 0);
+    if (isAttended) {
+      attendedCount++;
+      markedCount++;
+    } else if (isAbsent) {
+      markedCount++;
+    }
+  }
+  const pct = markedCount > 0 ? Math.round((attendedCount / markedCount) * 100) : null;
+  return { attendedCount, markedCount, pct };
 }
 
 export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
@@ -85,9 +103,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
     // Rows
     targetGroups.forEach((grp) => {
       grp.participants.forEach((p, pIdx) => {
-        const attendedCount = p.attendance.filter(Boolean).length;
-        const totalW = grp.totalWeeks;
-        const pct = totalW > 0 ? Math.round((attendedCount / totalW) * 100) : 0;
+        const { attendedCount, markedCount, pct } = getAttendanceStats(p, grp.totalWeeks);
         const displayName = getParticipantName(p.fullName);
 
         const row = [
@@ -101,10 +117,10 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
             if (p.attendance[wIdx]) return 'KATILDI';
             const reason = (p.absenceReasons?.[String(wIdx)] || '').trim();
             if (reason) return `GELMEDİ (${reason})`;
-            return p.absentWeeks?.[wIdx] ? 'GELMEDİ' : 'KATILMADI';
+            return p.absentWeeks?.[wIdx] ? 'GELMEDİ' : '-';
           }),
-          `${attendedCount}/${totalW}`,
-          `%${pct}`
+          markedCount > 0 ? `${attendedCount}/${markedCount}` : '-',
+          pct !== null ? `%${pct}` : '-'
         ];
         lines.push(row.join('\t'));
       });
@@ -134,9 +150,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
 
     targetGroups.forEach((grp) => {
       grp.participants.forEach((p, pIdx) => {
-        const attendedCount = p.attendance.filter(Boolean).length;
-        const totalW = grp.totalWeeks;
-        const pct = totalW > 0 ? Math.round((attendedCount / totalW) * 100) : 0;
+        const { attendedCount, markedCount, pct } = getAttendanceStats(p, grp.totalWeeks);
         const displayName = getParticipantName(p.fullName);
 
         const row = [
@@ -150,10 +164,10 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
             if (p.attendance[wIdx]) return '"KATILDI"';
             const reason = (p.absenceReasons?.[String(wIdx)] || '').trim();
             if (reason) return `"GELMEDİ (${reason.replace(/"/g, '""')})"`;
-            return p.absentWeeks?.[wIdx] ? '"GELMEDİ"' : '"KATILMADI"';
+            return p.absentWeeks?.[wIdx] ? '"GELMEDİ"' : '"-"';
           }),
-          `"${attendedCount}/${totalW}"`,
-          `"%${pct}"`
+          markedCount > 0 ? `"${attendedCount}/${markedCount}"` : '"-"',
+          pct !== null ? `"%${pct}"` : '"-"'
         ];
         lines.push(row.join(';'));
       });
@@ -240,9 +254,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
         `;
       } else {
         grp.participants.forEach((p, idx) => {
-          const attendedCount = p.attendance.filter(Boolean).length;
-          const totalW = grp.totalWeeks;
-          const pct = totalW > 0 ? Math.round((attendedCount / totalW) * 100) : 0;
+          const { attendedCount, markedCount, pct } = getAttendanceStats(p, grp.totalWeeks);
           const displayName = getParticipantName(p.fullName);
 
           let attendanceCells = '';
@@ -283,7 +295,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
               <td style="padding: 7px 12px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 12px; color: #0f172a;">${escapeHtml(displayName)}</td>
               ${hasBranchData ? `<td style="padding: 7px 10px; border: 1px solid #cbd5e1; font-size: 12px; color: #475569;">${escapeHtml(p.branch || '')}</td>` : ''}
               ${attendanceCells}
-              <td style="padding: 7px; border: 1px solid #cbd5e1; text-align: center; font-size: 11px; font-weight: 600;">${attendedCount}/${totalW} (%${pct})</td>
+              <td style="padding: 7px; border: 1px solid #cbd5e1; text-align: center; font-size: 11px; font-weight: 600; white-space: nowrap;">${pct !== null ? `${attendedCount}/${markedCount} (%${pct})` : '—'}</td>
             </tr>
           `;
         });
@@ -574,9 +586,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
                         </tr>
                       ) : (
                         grp.participants.map((p, idx) => {
-                          const attendedCount = p.attendance.filter(Boolean).length;
-                          const totalW = grp.totalWeeks;
-                          const pct = totalW > 0 ? Math.round((attendedCount / totalW) * 100) : 0;
+                          const { attendedCount, markedCount, pct } = getAttendanceStats(p, grp.totalWeeks);
                           const displayName = getParticipantName(p.fullName);
 
                           return (
@@ -619,16 +629,20 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
                                   </td>
                                 );
                               })}
-                              <td className="py-2 px-3 text-center font-sans font-medium text-slate-300">
-                                <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
-                                  pct >= 75 
-                                    ? 'bg-emerald-500/15 text-emerald-300' 
-                                    : pct >= 50 
-                                    ? 'bg-blue-500/15 text-blue-300' 
-                                    : 'bg-slate-800 text-slate-400'
-                                }`}>
-                                  %{pct} ({attendedCount}/{totalW})
-                                </span>
+                              <td className="py-2 px-3 text-center font-sans font-medium text-slate-300 whitespace-nowrap">
+                                {pct !== null ? (
+                                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                    pct >= 75 
+                                      ? 'bg-emerald-500/15 text-emerald-300' 
+                                      : pct >= 50 
+                                      ? 'bg-blue-500/15 text-blue-300' 
+                                      : 'bg-slate-800 text-slate-400'
+                                  }`}>
+                                    %{pct} ({attendedCount}/{markedCount})
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-600 font-bold">—</span>
+                                )}
                               </td>
                             </tr>
                           );
