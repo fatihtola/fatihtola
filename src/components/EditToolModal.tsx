@@ -108,7 +108,7 @@ export const EditToolModal: React.FC<EditToolModalProps> = ({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Örn: Curipod, Brisk Teaching, NotebookLM"
+                placeholder="Örn: Curipod, Brisk Teaching, Gemini Notebook"
                 className="w-full bg-slate-950 text-xs text-slate-200 rounded-xl p-2.5 border border-slate-800 focus:outline-none focus:border-blue-500"
                 required
               />

@@ -148,38 +148,38 @@ export const INITIAL_WEEKS: WeekSession[] = [
     id: "hafta-3",
     weekNumber: 3,
     unitName: "1. ÜNİTE — MATERYAL ÜRETİMİ: PLATFORMLAR VE KAYNAKLI ÜRETİM",
-    title: "Hafta 3 · Consensus + ChatGPT + NotebookLM: Kaynaktan materyale",
+    title: "Hafta 3 · Consensus + ChatGPT + Gemini Notebook: Kaynaktan materyale",
     topic: "Kaynaktan materyale giden zincir",
-    appChain: "→ Consensus → ChatGPT/Gemini → NotebookLM → Perplexity",
+    appChain: "→ Consensus → ChatGPT/Gemini → Gemini Notebook → Perplexity",
     duration: "40 Dakika (1 Ders Saati)",
     category: "temel",
     targetOutput: "Kaynaklı bilgi notu + çalışma rehberi + iki sunuculu sesli özet (podcast)",
-    summary: "Geleneksel internet aramasından kaynaklı ve doğrulanmış yapay zekâ üretimine geçiş zinciri. Consensus ile 200M+ akademik makaleden doğrudan bilimsel konsensüs çekme, ChatGPT veya Gemini ile sınıf seviyesine uyarlama, NotebookLM ile sıfır halüsinasyonlu ders notu ve iki sunuculu sesli podcast (Audio Overview) üretimi; Perplexity ile kaynaklı doğrulama.",
+    summary: "Geleneksel internet aramasından kaynaklı ve doğrulanmış yapay zekâ üretimine geçiş zinciri. Consensus ile 200M+ akademik makaleden doğrudan bilimsel konsensüs çekme, ChatGPT veya Gemini ile sınıf seviyesine uyarlama, Gemini Notebook ile sıfır halüsinasyonlu ders notu ve iki sunuculu sesli podcast (Audio Overview) üretimi; Perplexity ile kaynaklı doğrulama.",
     learningOutcomes: [
       "Akademik arama motoru Consensus ile MEB kazanımlarına dair bilimsel araştırmalara ve konsensüs verisine ulaşır.",
       "Büyük dil modellerinin ürettiği bilgiyi akademik kaynaklarla çapraz doğrulama (fact-checking) becerisi kazanır.",
-      "NotebookLM'e PDF ve kaynak metinleri yükleyerek yalnızca bu kaynaklara dayanan soru-cevap rehberi ve iki sunuculu sesli podcast (Audio Overview) türetir."
+      "Gemini Notebook'a PDF ve kaynak metinleri yükleyerek yalnızca bu kaynaklara dayanan soru-cevap rehberi ve iki sunuculu sesli podcast (Audio Overview) türetir."
     ],
     sessionFlow: [
       { minuteRange: "00-08 dk", activity: "Kaynaklı Üretim Mantığı & Halüsinasyon Riski", description: "Büyük dil modellerinde kaynak göstermeme sorunu ve Consensus / Perplexity felsefesi." },
       { minuteRange: "08-20 dk", activity: "Consensus ile Bilimsel Araştırma", description: "Ders konusuyla ilgili bir araştırma sorusu sorma (örn: 'Uykunun öğrenmeye etkisi nedir?') ve akademik konsensüs alma." },
       { minuteRange: "20-30 dk", activity: "ChatGPT / Gemini ile Pedagojik Uyarlama", description: "Akademik konsensüs metnini öğrenci sınıf düzeyine uygun 3 maddelik bilgi kartına dönüştürme." },
-      { minuteRange: "30-40 dk", activity: "NotebookLM ile Çalışma Rehberi & Podcast", description: "Elde edilen metinleri NotebookLM'e yükleyip sıfır halüsinasyonlu çalışma rehberi ve sesli özet üretme." }
+      { minuteRange: "30-40 dk", activity: "Gemini Notebook ile Çalışma Rehberi & Podcast", description: "Elde edilen metinleri Gemini Notebook'a yükleyip sıfır halüsinasyonlu çalışma rehberi ve sesli özet üretme." }
     ],
     keyTools: [
       { name: "Consensus", url: "https://consensus.app", purpose: "200M+ akademik makalede arama ve bilimsel konsensüs metre" },
       { name: "ChatGPT", url: "https://chatgpt.com", purpose: "Pedagojik dil sadeleştirme ve öğrenci bilgi kartı kurgulama" },
       { name: "Gemini", url: "https://gemini.google.com", purpose: "Google Ekosistemi ve geniş bağlamlı araştırma" },
-      { name: "NotebookLM", url: "https://notebooklm.google.com", purpose: "Kaynak bazlı sıfır halüsinasyonlu ders notu ve sesli podcast üretimi" },
+      { name: "Gemini Notebook", url: "https://notebooklm.google.com", purpose: "Kaynak bazlı sıfır halüsinasyonlu ders notu ve sesli podcast üretimi" },
       { name: "Perplexity", url: "https://perplexity.ai", purpose: "Gerçek zamanlı kaynaklı arama motoru ve çapraz doğrulama" }
     ],
-    practicalExercise: "Kendi branşınızda merak edilen veya tartışmalı bir konuyu Consensus'ta aratın; elde ettiğiniz akademik sonucu ChatGPT ile 100 kelimelik öğrenci bilgi notuna çevirip NotebookLM'de sesli özete dönüştürün.",
+    practicalExercise: "Kendi branşınızda merak edilen veya tartışmalı bir konuyu Consensus'ta aratın; elde ettiğiniz akademik sonucu ChatGPT ile 100 kelimelik öğrenci bilgi notuna çevirip Gemini Notebook'ta sesli özete dönüştürün.",
     samplePrompt: "Rol: Pedagojik İçerik Uzmanı.\nMetin: [Consensus'tan alınan akademik özet]\nGörev: Bu akademik bilgiyi [Sınıf Seviyesi] öğrencilerinin seviyesine uyarla. 3 maddelik açık bir özet, 1 somut günlük hayat benzetmesi ve öğrencilere yöneltilecek 1 düşündürücü soru hazırla.\nFormat: Markdown kart formatında, anlaşılır başlıklarla sun.",
     materials: [
       { title: "Consensus Akademik Arama ve Filtreleme Kılavuzu", type: "belge" },
-      { title: "NotebookLM Kaynak Ekleme ve Podcast Oluşturma Rehberi", type: "link" }
+      { title: "Gemini Notebook Kaynak Ekleme ve Podcast Oluşturma Rehberi", type: "link" }
     ],
-    notes: "NotebookLM'e yüklenen kaynakların telif ve doğruluk denetimi öğretmen gözetiminde yapılmalıdır."
+    notes: "Gemini Notebook'a yüklenen kaynakların telif ve doğruluk denetimi öğretmen gözetiminde yapılmalıdır."
   },
   {
     id: "hafta-4",

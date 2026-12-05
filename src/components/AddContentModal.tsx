@@ -200,7 +200,7 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Örn: Hafta 1 · Consensus + ChatGPT + NotebookLM: Kaynaktan materyale"
+              placeholder="Örn: Hafta 1 · Consensus + ChatGPT + Gemini Notebook: Kaynaktan materyale"
               className="w-full bg-slate-950 text-xs text-slate-200 rounded-xl p-2.5 border border-slate-800 focus:outline-none focus:border-blue-500"
               required
             />
@@ -224,7 +224,7 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
                 type="text"
                 value={appChain}
                 onChange={(e) => setAppChain(e.target.value)}
-                placeholder="Örn: → Consensus → ChatGPT/Gemini → NotebookLM → Perplexity"
+                placeholder="Örn: → Consensus → ChatGPT/Gemini → Gemini Notebook → Perplexity"
                 className="w-full bg-slate-950 text-xs text-slate-200 rounded-xl p-2.5 border border-slate-800 focus:outline-none focus:border-blue-500"
               />
             </div>
@@ -291,7 +291,7 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
               rows={2}
               value={keyToolsText}
               onChange={(e) => setKeyToolsText(e.target.value)}
-              placeholder={"ElevenLabs | https://elevenlabs.io | Türkçe seslendirme\nNotebookLM | https://notebooklm.google.com | Sesli podcast çıkarma"}
+              placeholder={"ElevenLabs | https://elevenlabs.io | Türkçe seslendirme\nGemini Notebook | https://notebooklm.google.com | Sesli podcast çıkarma"}
               className="w-full bg-slate-950 text-xs text-slate-200 rounded-xl p-2.5 border border-slate-800 focus:outline-none focus:border-blue-500 font-mono"
             />
           </div>

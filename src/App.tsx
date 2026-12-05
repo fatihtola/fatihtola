@@ -28,6 +28,7 @@ import {
   ResourceItem,
   PromptTemplate
 } from './types';
+import { migrateNotebookLMInData } from './utils/renameNotebookLM';
 import { 
   subscribeToGroups, 
   saveGroupToFirestore, 
@@ -84,7 +85,7 @@ export default function App() {
   const [groups, setGroups] = useState<TeacherGroup[]>(() => {
     try {
       const saved = localStorage.getItem('portal_teacher_groups');
-      return saved ? JSON.parse(saved) : INITIAL_GROUPS;
+      return saved ? migrateNotebookLMInData(JSON.parse(saved) as TeacherGroup[]).data : INITIAL_GROUPS;
     } catch {
       return INITIAL_GROUPS;
     }
@@ -95,7 +96,7 @@ export default function App() {
     try {
       const saved = localStorage.getItem('portal_weekly_curriculum');
       if (saved) {
-        const parsed = JSON.parse(saved);
+        const parsed = migrateNotebookLMInData(JSON.parse(saved) as WeekSession[]).data;
         const hasWeek1Brisk = parsed.some((w: any) => w.id === 'hafta-1' && w.title && w.title.includes('Brisk Teaching'));
         const hasWeek2Magic = parsed.some((w: any) => w.id === 'hafta-2' && w.title && w.title.includes('MagicSchool'));
         const hasWeek3Consensus = parsed.some((w: any) => w.id === 'hafta-3' && w.title && w.title.includes('Consensus'));
@@ -116,7 +117,7 @@ export default function App() {
   const [models, setModels] = useState<LanguageModelItem[]>(() => {
     try {
       const saved = localStorage.getItem('portal_language_models');
-      return saved ? JSON.parse(saved) : LANGUAGE_MODELS;
+      return saved ? migrateNotebookLMInData(JSON.parse(saved) as LanguageModelItem[]).data : LANGUAGE_MODELS;
     } catch {
       return LANGUAGE_MODELS;
     }
@@ -126,7 +127,7 @@ export default function App() {
   const [tools, setTools] = useState<AIToolItem[]>(() => {
     try {
       const saved = localStorage.getItem('portal_ai_tools');
-      return saved ? JSON.parse(saved) : FEATURED_AI_TOOLS;
+      return saved ? migrateNotebookLMInData(JSON.parse(saved) as AIToolItem[]).data : FEATURED_AI_TOOLS;
     } catch {
       return FEATURED_AI_TOOLS;
     }
@@ -136,7 +137,7 @@ export default function App() {
   const [resources, setResources] = useState<ResourceItem[]>(() => {
     try {
       const saved = localStorage.getItem('portal_additional_resources');
-      return saved ? JSON.parse(saved) : ADDITIONAL_RESOURCES;
+      return saved ? migrateNotebookLMInData(JSON.parse(saved) as ResourceItem[]).data : ADDITIONAL_RESOURCES;
     } catch {
       return ADDITIONAL_RESOURCES;
     }
@@ -146,7 +147,7 @@ export default function App() {
   const [prompts, setPrompts] = useState<PromptTemplate[]>(() => {
     try {
       const saved = localStorage.getItem('portal_sample_prompts');
-      return saved ? JSON.parse(saved) : SAMPLE_PROMPT_CATALOG;
+      return saved ? migrateNotebookLMInData(JSON.parse(saved) as PromptTemplate[]).data : SAMPLE_PROMPT_CATALOG;
     } catch {
       return SAMPLE_PROMPT_CATALOG;
     }

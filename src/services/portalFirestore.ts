@@ -16,6 +16,7 @@ import {
   ResourceItem,
   PromptTemplate
 } from '../types';
+import { migrateNotebookLMInData } from '../utils/renameNotebookLM';
 
 const GROUPS_COLLECTION = 'teacher_groups';
 const CURRICULUM_COLLECTION = 'curriculum_weeks';
@@ -43,22 +44,32 @@ export function subscribeToGroups(
         onData(initialFallback);
       } else {
         const loadedGroups = snapshot.docs.map((d) => d.data() as TeacherGroup);
-        // Ensure all groups have location "Maker Atölyesi" as requested
-        let needsLocationUpdate = false;
+        // Ensure all groups have location "Maker Atölyesi" and migrate NotebookLM text if any
+        const changedGroups: TeacherGroup[] = [];
         const normalizedGroups = loadedGroups.map((g) => {
-          if (g.location !== 'Maker Atölyesi') {
-            needsLocationUpdate = true;
-            return { ...g, location: 'Maker Atölyesi' };
+          let nextGroup = g;
+          let changed = false;
+          if (nextGroup.location !== 'Maker Atölyesi') {
+            nextGroup = { ...nextGroup, location: 'Maker Atölyesi' };
+            changed = true;
           }
-          return g;
+          const migrated = migrateNotebookLMInData(nextGroup);
+          if (migrated.changed) {
+            nextGroup = migrated.data;
+            changed = true;
+          }
+          if (changed) {
+            changedGroups.push(nextGroup);
+          }
+          return nextGroup;
         });
         // Sort by groupNumber
         normalizedGroups.sort((a, b) => a.groupNumber - b.groupNumber);
         onData(normalizedGroups);
 
-        if (needsLocationUpdate) {
-          seedGroups(normalizedGroups).catch((err) => {
-            console.error('Failed to update group locations to Maker Atölyesi in Firestore:', err);
+        if (changedGroups.length > 0) {
+          seedGroups(changedGroups).catch((err) => {
+            console.error('Failed to sync normalized groups in Firestore:', err);
           });
         }
       }
@@ -154,10 +165,24 @@ export function subscribeToCurriculum(
         await seedCurriculum(initialFallback);
         onData(initialFallback);
       } else {
-        const loadedWeeks = snapshot.docs.map((d) => d.data() as WeekSession);
+        const changedWeeks: WeekSession[] = [];
+        const loadedWeeks = snapshot.docs.map((d) => {
+          const raw = d.data() as WeekSession;
+          const migrated = migrateNotebookLMInData(raw);
+          if (migrated.changed) {
+            changedWeeks.push(migrated.data);
+          }
+          return migrated.data;
+        });
         // Sort by weekNumber
         loadedWeeks.sort((a, b) => a.weekNumber - b.weekNumber);
         onData(loadedWeeks);
+
+        if (changedWeeks.length > 0) {
+          seedCurriculum(changedWeeks).catch((err) => {
+            console.error('Failed to migrate NotebookLM to Gemini Notebook in curriculum:', err);
+          });
+        }
       }
     },
     (error) => {
@@ -292,8 +317,18 @@ export function subscribeToModels(
         await seedModels(initialFallback);
         onData(initialFallback);
       } else {
-        const loaded = snapshot.docs.map((d) => d.data() as LanguageModelItem);
+        const changedModels: LanguageModelItem[] = [];
+        const loaded = snapshot.docs.map((d) => {
+          const migrated = migrateNotebookLMInData(d.data() as LanguageModelItem);
+          if (migrated.changed) changedModels.push(migrated.data);
+          return migrated.data;
+        });
         onData(loaded);
+        if (changedModels.length > 0) {
+          seedModels(changedModels).catch((err) => {
+            console.error('Failed to migrate NotebookLM in models:', err);
+          });
+        }
       }
     },
     (error) => {
@@ -371,8 +406,18 @@ export function subscribeToTools(
         await seedTools(initialFallback);
         onData(initialFallback);
       } else {
-        const loaded = snapshot.docs.map((d) => d.data() as AIToolItem);
+        const changedTools: AIToolItem[] = [];
+        const loaded = snapshot.docs.map((d) => {
+          const migrated = migrateNotebookLMInData(d.data() as AIToolItem);
+          if (migrated.changed) changedTools.push(migrated.data);
+          return migrated.data;
+        });
         onData(loaded);
+        if (changedTools.length > 0) {
+          seedTools(changedTools).catch((err) => {
+            console.error('Failed to migrate NotebookLM to Gemini Notebook in tools:', err);
+          });
+        }
       }
     },
     (error) => {
@@ -449,8 +494,18 @@ export function subscribeToResources(
         await seedResources(initialFallback);
         onData(initialFallback);
       } else {
-        const loaded = snapshot.docs.map((d) => d.data() as ResourceItem);
+        const changedResources: ResourceItem[] = [];
+        const loaded = snapshot.docs.map((d) => {
+          const migrated = migrateNotebookLMInData(d.data() as ResourceItem);
+          if (migrated.changed) changedResources.push(migrated.data);
+          return migrated.data;
+        });
         onData(loaded);
+        if (changedResources.length > 0) {
+          seedResources(changedResources).catch((err) => {
+            console.error('Failed to migrate NotebookLM in resources:', err);
+          });
+        }
       }
     },
     (error) => {
@@ -526,8 +581,18 @@ export function subscribeToPrompts(
         await seedPrompts(initialFallback);
         onData(initialFallback);
       } else {
-        const loaded = snapshot.docs.map((d) => d.data() as PromptTemplate);
+        const changedPrompts: PromptTemplate[] = [];
+        const loaded = snapshot.docs.map((d) => {
+          const migrated = migrateNotebookLMInData(d.data() as PromptTemplate);
+          if (migrated.changed) changedPrompts.push(migrated.data);
+          return migrated.data;
+        });
         onData(loaded);
+        if (changedPrompts.length > 0) {
+          seedPrompts(changedPrompts).catch((err) => {
+            console.error('Failed to migrate NotebookLM in prompts:', err);
+          });
+        }
       }
     },
     (error) => {

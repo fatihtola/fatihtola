@@ -241,7 +241,7 @@ export const FEATURED_AI_TOOLS: AIToolItem[] = [
   },
   {
     id: "tool-notebooklm",
-    name: "NotebookLM",
+    name: "Gemini Notebook",
     category: "Ders & Sunum",
     description: "Google'ın sadece sizin yüklediğiniz kaynaklara (PDF, Google Docs, linkler) dayanarak çalışan kişiselleştirilmiş araştırma ve sesli özet (Deep Dive podcast) asistanı.",
     educationUseCase: "Kendi ders notlarınızı yükleyerek öğrenciler için 10 dakikalık iki yapay zekâ sunucusunun tartıştığı Türkçe/İngilizce radyo yayını üretme.",
