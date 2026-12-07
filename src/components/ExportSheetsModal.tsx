@@ -113,14 +113,14 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
           displayName,
           ...(hasBranchData ? [p.branch || ''] : []),
           ...Array.from({ length: maxWeeks }).map((_, wIdx) => {
-            if (wIdx >= grp.totalWeeks) return '-';
+            if (wIdx >= grp.totalWeeks) return '';
             if (p.attendance[wIdx]) return 'KATILDI';
             const reason = (p.absenceReasons?.[String(wIdx)] || '').trim();
             if (reason) return `GELMEDİ (${reason})`;
-            return p.absentWeeks?.[wIdx] ? 'GELMEDİ' : '-';
+            return p.absentWeeks?.[wIdx] ? 'GELMEDİ' : '';
           }),
-          markedCount > 0 ? `${attendedCount}/${markedCount}` : '-',
-          pct !== null ? `%${pct}` : '-'
+          markedCount > 0 ? `${attendedCount}/${markedCount}` : '',
+          pct !== null ? `%${pct}` : ''
         ];
         lines.push(row.join('\t'));
       });
@@ -160,14 +160,14 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
           `"${displayName.replace(/"/g, '""')}"`,
           ...(hasBranchData ? [`"${(p.branch || '').replace(/"/g, '""')}"`] : []),
           ...Array.from({ length: maxWeeks }).map((_, wIdx) => {
-            if (wIdx >= grp.totalWeeks) return '"-"';
+            if (wIdx >= grp.totalWeeks) return '""';
             if (p.attendance[wIdx]) return '"KATILDI"';
             const reason = (p.absenceReasons?.[String(wIdx)] || '').trim();
             if (reason) return `"GELMEDİ (${reason.replace(/"/g, '""')})"`;
-            return p.absentWeeks?.[wIdx] ? '"GELMEDİ"' : '"-"';
+            return p.absentWeeks?.[wIdx] ? '"GELMEDİ"' : '""';
           }),
-          markedCount > 0 ? `"${attendedCount}/${markedCount}"` : '"-"',
-          pct !== null ? `"%${pct}"` : '"-"'
+          markedCount > 0 ? `"${attendedCount}/${markedCount}"` : '""',
+          pct !== null ? `"%${pct}"` : '""'
         ];
         lines.push(row.join(';'));
       });
@@ -260,7 +260,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
           let attendanceCells = '';
           for (let w = 0; w < maxWeeks; w++) {
             if (w >= grp.totalWeeks) {
-              attendanceCells += `<td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; color: #94a3b8;">-</td>`;
+              attendanceCells += `<td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; background-color: #fff;"></td>`;
             } else {
               const attended = Boolean(p.attendance[w]);
               const reason = (p.absenceReasons?.[String(w)] || '').trim();
@@ -281,9 +281,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
                 `;
               } else {
                 attendanceCells += `
-                  <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: #94a3b8; background-color: #fff;">
-                    —
-                  </td>
+                  <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; background-color: #fff;"></td>
                 `;
               }
             }
@@ -295,7 +293,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
               <td style="padding: 7px 12px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 12px; color: #0f172a;">${escapeHtml(displayName)}</td>
               ${hasBranchData ? `<td style="padding: 7px 10px; border: 1px solid #cbd5e1; font-size: 12px; color: #475569;">${escapeHtml(p.branch || '')}</td>` : ''}
               ${attendanceCells}
-              <td style="padding: 7px; border: 1px solid #cbd5e1; text-align: center; font-size: 11px; font-weight: 600; white-space: nowrap;">${pct !== null ? `${attendedCount}/${markedCount} (%${pct})` : '—'}</td>
+              <td style="padding: 7px; border: 1px solid #cbd5e1; text-align: center; font-size: 11px; font-weight: 600; white-space: nowrap;">${pct !== null ? `${attendedCount}/${markedCount} (%${pct})` : ''}</td>
             </tr>
           `;
         });
@@ -601,7 +599,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
                               {Array.from({ length: maxWeeks }).map((_, wIdx) => {
                                 if (wIdx >= grp.totalWeeks) {
                                   return (
-                                    <td key={wIdx} className="py-2 px-2 border-r border-slate-800 text-center text-slate-600">-</td>
+                                    <td key={wIdx} className="py-2 px-2 border-r border-slate-800 text-center" />
                                   );
                                 }
                                 const isAttended = Boolean(p.attendance[wIdx]);
@@ -623,9 +621,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
                                           </span>
                                         )}
                                       </div>
-                                    ) : (
-                                      <span className="text-slate-600 font-bold">―</span>
-                                    )}
+                                    ) : null}
                                   </td>
                                 );
                               })}
@@ -640,9 +636,7 @@ export const ExportSheetsModal: React.FC<ExportSheetsModalProps> = ({
                                   }`}>
                                     %{pct} ({attendedCount}/{markedCount})
                                   </span>
-                                ) : (
-                                  <span className="text-slate-600 font-bold">—</span>
-                                )}
+                                ) : null}
                               </td>
                             </tr>
                           );
