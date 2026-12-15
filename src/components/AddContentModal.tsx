@@ -115,7 +115,11 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
       practicalExercise: practicalExercise.trim() || 'Bu hafta öğrendiğiniz yöntemle kendi dersiniz için 1 adet materyal tasarlayın.',
       samplePrompt: samplePrompt.trim() || 'Rol: Deneyimli bir öğretmenisin.\nGörev: [Konu] için MEB müfredatına uygun ders materyali hazırla.',
       materials: editingWeek?.materials || [{ title: 'Ders Şablonu', type: 'sablon' }],
-      customAdded: true
+      notes: editingWeek?.notes,
+      newToolOfTheWeek: editingWeek?.newToolOfTheWeek,
+      posterImageUrl: editingWeek?.posterImageUrl,
+      posterDetails: editingWeek?.posterDetails,
+      customAdded: editingWeek ? Boolean(editingWeek.customAdded) : true
     };
 
     onSaveWeek(newWeek);

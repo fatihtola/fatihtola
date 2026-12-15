@@ -21,6 +21,36 @@ export interface Participant {
   absenceReasons?: Record<string, string>; // key: weekIndex as string ("0", "1", ...), value: manual reason text
 }
 
+export interface WeekPosterCard {
+  label: string;
+  prompt: string;
+}
+
+export interface WeekPosterColumn {
+  number: number;
+  title: string;
+  intro: string;
+  steps?: string[];
+  cards: WeekPosterCard[];
+  calloutNote?: string;
+}
+
+export interface WeekPosterDetails {
+  eyebrow: string;
+  headline: string;
+  tagline: string;
+  subtitle: string;
+  websiteLabel: string;
+  websiteUrl: string;
+  columns: WeekPosterColumn[];
+  revisionTitle: string;
+  revisionTips: string[];
+  rulesTitle: string;
+  rules: string[];
+  beforeStarting: string;
+  freeTierNote: string;
+}
+
 export interface WeekSession {
   id: string;
   weekNumber: number;
@@ -59,6 +89,8 @@ export interface WeekSession {
     url: string;
     tagline: string;
   };
+  posterImageUrl?: string;
+  posterDetails?: WeekPosterDetails;
 }
 
 export interface CompetencyItem {

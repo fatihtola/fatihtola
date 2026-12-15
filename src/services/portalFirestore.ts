@@ -145,6 +145,8 @@ export async function seedGroups(groups: TeacherGroup[]): Promise<void> {
  * Real-time listener for Curriculum Weeks.
  * If Firestore collection is empty, it automatically seeds it with initial data.
  */
+let hasMigratedWeek4Poster = false;
+
 export function subscribeToCurriculum(
   onData: (weeks: WeekSession[]) => void,
   initialFallback: WeekSession[]
@@ -166,8 +168,20 @@ export function subscribeToCurriculum(
         onData(initialFallback);
       } else {
         const changedWeeks: WeekSession[] = [];
+        const fallbackWeek4 = initialFallback.find((w) => w.id === 'hafta-4');
         const loadedWeeks = snapshot.docs.map((d) => {
           const raw = d.data() as WeekSession;
+          if (
+            d.id === 'hafta-4' &&
+            fallbackWeek4?.posterDetails &&
+            (!raw.posterImageUrl || !raw.posterDetails)
+          ) {
+            if (!hasMigratedWeek4Poster) {
+              hasMigratedWeek4Poster = true;
+              changedWeeks.push(fallbackWeek4);
+            }
+            return fallbackWeek4;
+          }
           const migrated = migrateNotebookLMInData(raw);
           if (migrated.changed) {
             changedWeeks.push(migrated.data);
@@ -180,7 +194,7 @@ export function subscribeToCurriculum(
 
         if (changedWeeks.length > 0) {
           seedCurriculum(changedWeeks).catch((err) => {
-            console.error('Failed to migrate NotebookLM to Gemini Notebook in curriculum:', err);
+            console.error('Failed to sync updated curriculum weeks in Firestore:', err);
           });
         }
       }
@@ -235,6 +249,45 @@ function sanitizeWeekData(week: WeekSession): Record<string, any> {
       name: week.newToolOfTheWeek.name || '',
       url: week.newToolOfTheWeek.url || '',
       tagline: week.newToolOfTheWeek.tagline || ''
+    };
+  }
+
+  if (week.posterImageUrl) {
+    result.posterImageUrl = week.posterImageUrl;
+  }
+
+  if (week.posterDetails) {
+    result.posterDetails = {
+      eyebrow: week.posterDetails.eyebrow || '',
+      headline: week.posterDetails.headline || '',
+      tagline: week.posterDetails.tagline || '',
+      subtitle: week.posterDetails.subtitle || '',
+      websiteLabel: week.posterDetails.websiteLabel || '',
+      websiteUrl: week.posterDetails.websiteUrl || '',
+      columns: (week.posterDetails.columns || []).map((col) => {
+        const cleanCol: Record<string, any> = {
+          number: col.number,
+          title: col.title || '',
+          intro: col.intro || '',
+          cards: (col.cards || []).map((c) => ({
+            label: c.label || '',
+            prompt: c.prompt || '',
+          })),
+        };
+        if (col.steps && col.steps.length > 0) {
+          cleanCol.steps = col.steps;
+        }
+        if (col.calloutNote) {
+          cleanCol.calloutNote = col.calloutNote;
+        }
+        return cleanCol;
+      }),
+      revisionTitle: week.posterDetails.revisionTitle || '',
+      revisionTips: week.posterDetails.revisionTips || [],
+      rulesTitle: week.posterDetails.rulesTitle || '',
+      rules: week.posterDetails.rules || [],
+      beforeStarting: week.posterDetails.beforeStarting || '',
+      freeTierNote: week.posterDetails.freeTierNote || '',
     };
   }
 

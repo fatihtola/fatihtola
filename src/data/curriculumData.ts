@@ -13,7 +13,7 @@ export const CURRICULUM_UNITS: UnitInfo[] = [
     id: "unit-1",
     unitNumber: 1,
     title: "1. ÜNİTE — MATERYAL ÜRETİMİ: PLATFORMLAR VE KAYNAKLI ÜRETİM",
-    subtitle: "Öğretmene özel platformlar, kaynaktan materyale giden zincir, ders planı, çalışma kâğıdı, idari işler ve veri.",
+    subtitle: "Öğretmene özel platformlar, kaynaktan materyale giden zincir, Claude ile çalışan oyun, belge karşılaştırma, tasarım, ders planı ve çalışma kâğıdı.",
     weekIds: ["hafta-1", "hafta-2", "hafta-3", "hafta-4"]
   },
   {
@@ -185,37 +185,130 @@ export const INITIAL_WEEKS: WeekSession[] = [
     id: "hafta-4",
     weekNumber: 4,
     unitName: "1. ÜNİTE — MATERYAL ÜRETİMİ: PLATFORMLAR VE KAYNAKLI ÜRETİM",
-    title: "Hafta 4 · Claude: Ders planı, çalışma kâğıdı, idari işler ve veri",
-    topic: "Ders planı, çalışma kâğıdı, idari işler",
-    appChain: "→ Claude → ChatGPT/Gemini → Diffit → Excel",
+    title: "Hafta 4 · Claude: \"Anlat\" Demeyin — \"Yap\" Deyin",
+    topic: "Oyun, Belge Karşılaştırma, Tasarım, Plan ve Kâğıt",
+    appChain: "→ Claude (claude.ai) → Oyun/Simülasyon → Belge Karşılaştırma → Tasarım/Afiş → Ders Planı & Çalışma Kâğıdı",
     duration: "40 Dakika (1 Ders Saati)",
     category: "temel",
-    targetOutput: "40 dk 5E ders planı + kademeli çalışma kâğıdı + sentetik veri not tablosu (Excel formatında)",
-    summary: "Claude'un 200.000 tokenlik devasa bağlam hafızası ve üstün Türkçe pedagojik üslubu ile MEB müfredatına tam uyumlu 5E ders planları kurgulama, Diffit ve Claude ile farklılaştırılmış seviyeli çalışma kâğıtları üretme, idari zümre tutanaklarını düzenleme, sınıfta kullanılmak üzere sentetik öğrenci/deney verisi üretip Excel'e aktarma.",
+    targetOutput: "Çalışan sınıf oyunu/simülasyon + düzeltilmiş belge + 16:9 ders afişi + tablo hâlinde ders planı ve 3 seviyeli çalışma kâğıdı",
+    summary: "Claude'a \"anlat\" demeyin — \"yap\" deyin. Ondan metin değil, çalışan bir şey isteyebilirsiniz: tek cümleyle açılıp oynanan kodsuz sınıf oyunları ve simülasyonlar, iki belgeyi karşılaştırıp farkı bularak düzeltilmiş yeni belge oluşturma, 16:9 ders afişi/pano tasarımı ve tablo hâlinde 40 dakikalık ders planı ile 3 seviyeli çalışma kâğıdı.",
+    newToolOfTheWeek: {
+      name: "Claude (claude.ai)",
+      url: "https://claude.ai",
+      tagline: "Ondan metin değil, çalışan bir şey isteyebilirsiniz: oyun, düzeltilmiş belge, tasarım."
+    },
+    posterImageUrl: "/assets/aistudio/Claude___Ekran_Afi_i_16_9_e0e8823a.png",
+    posterDetails: {
+      eyebrow: "EĞİTİM TEKNOLOJİLERİ DERSİ · 4. HAFTA",
+      headline: "Claude",
+      tagline: "Claude'a \"anlat\" demeyin — \"yap\" deyin.",
+      subtitle: "Ondan metin değil, çalışan bir şey isteyebilirsiniz: oyun, düzeltilmiş belge, tasarım.",
+      websiteLabel: "claude.ai",
+      websiteUrl: "https://claude.ai",
+      columns: [
+        {
+          number: 1,
+          title: "OYUN YAPTIRIN",
+          intro: "Tek cümle yazın; yanınızda açılıp oynanan bir oyun belirir. Kod yok.",
+          cards: [
+            {
+              label: "EŞLEŞTİRME",
+              prompt: "[Konu] için eşleştirme oyunu yap. 12 kavram, süre ve puan olsun."
+            },
+            {
+              label: "TAKIM YARIŞMASI",
+              prompt: "4 kategori, 100-200-300 puanlık sorular. İki takımın puanı üstte."
+            },
+            {
+              label: "SİMÜLASYON",
+              prompt: "İki kaydırıcı olsun; oynattıkça sonuç anında değişsin."
+            }
+          ]
+        },
+        {
+          number: 2,
+          title: "BELGELERİ KARŞILAŞTIRIN",
+          intro: "İki belgeyi birden yükleyin. Hangisi doğruysa söyleyin; farkı bulsun, düzeltsin.",
+          steps: [
+            "İki belgeyi sürükleyip bırakın",
+            "Doğru olanı siz söyleyin",
+            "Düzeltilmiş yeni belgeyi alın"
+          ],
+          cards: [
+            {
+              label: "HAZIR İSTEM",
+              prompt: "İki belge yükledim. Eklediğim Yıllık Plandaki tarih ve haftaları MEB Çalışma takvimindeki tarih ve haftalara göre düzenle ve yeni bir belge olarak bana ver"
+            }
+          ]
+        },
+        {
+          number: 3,
+          title: "TASARIM YAPTIRIN",
+          intro: "Afiş, pano, sunum kartı... Ne istediğinizi söyleyin, çizsin. Beğenmediğiniz yeri söyleyin, değiştirsin.",
+          cards: [
+            {
+              label: "HAZIR İSTEM",
+              prompt: "Öğretmenlere Claude'u tanıtan, derste yansıtılacak 16:9 bir afiş tasarla. Hazır istemler ve kurallar da olsun."
+            }
+          ],
+          calloutNote: "↑ Baktığınız bu afiş tam olarak böyle yapıldı. Sonra \"şu bölümü de ekle\" denildi — bu sütun o yüzden burada."
+        },
+        {
+          number: 4,
+          title: "PLAN VE KÂĞIT",
+          intro: "Ders planı, çalışma kâğıdı, çizelge, tutanak — hepsi tablo hâlinde.",
+          cards: [
+            {
+              label: "DERS PLANI",
+              prompt: "Bu kazanım için 40 dakikalık plan yaz. Tablo olsun: süre, öğretmen, öğrenci, materyal."
+            },
+            {
+              label: "ÇALIŞMA KÂĞIDI",
+              prompt: "Üç seviyede çalışma kâğıdı: destek, temel, zenginleştirme. Cevap anahtarı sonda olsun."
+            }
+          ]
+        }
+      ],
+      revisionTitle: "İLK ÇIKTI TASLAKTIR — SÖYLEYİN, DÜZELTSİN",
+      revisionTips: [
+        "Yazıları iki kat büyüt, projeksiyondan okunacak.",
+        "Yanlışta oyun bitmesin, puan düşsün.",
+        "İki takımlı hâle getir.",
+        "Bu bölümü çıkar, yerine şunu koy.",
+        "Dili sadeleştir."
+      ],
+      rulesTitle: "ÜÇ DEĞİŞMEZ KURAL",
+      rules: [
+        "Üç kez düzelttirmeden sınıfa götürmeyin.",
+        "İçerik sizin, biçim Claude'un — kavramları siz verin.",
+        "Öğrenci bilgisi girilmez: ad, not, fotoğraf yok."
+      ],
+      beforeStarting: "Başlamadan: Ayarlar → Yetenekler → dosya oluşturma açık olmalı",
+      freeTierNote: "Ücretsiz planda: oyun bağlantıyla paylaşılamaz — tahtadan oynatın"
+    },
     learningOutcomes: [
-      "Claude'un büyük bağlam penceresini kullanarak onlarca sayfalık müfredat dokümanını tek seferde analiz eder ve 5E planı türetir.",
-      "Aynı konuyu farklı seviyelerdeki öğrenciler için kademeli çalışma kâğıdına dönüştürür.",
-      "Excel ve Google E-Tablolar için öğrencilerin analiz edebileceği tutarlı sentetik veri tabloları oluşturur."
+      "Tek cümlelik istemlerle kod yazmadan eşleştirme oyunu, 4 kategorili takım yarışması ve iki kaydırıcılı anlık simülasyon oluşturur.",
+      "İki belgeyi (ör. Yıllık Plan ve MEB Çalışma Takvimi) aynı anda yükleyip doğru referansı belirterek farkları buldurur ve düzeltilmiş yeni belge alır.",
+      "16:9 ders afişi/pano tasarlatır; tablo hâlinde 40 dakikalık ders planı ve 3 seviyeli (destek, temel, zenginleştirme) çalışma kâğıdı üretip en az 3 turda iyileştirir."
     ],
     sessionFlow: [
-      { minuteRange: "00-08 dk", activity: "Claude'un Mimarisi & Türkçe Pedagojik Üslup", description: "Büyük bağlam hafızası, pedagojik empati ve prompt yapılandırma." },
-      { minuteRange: "08-20 dk", activity: "5E Ders Planı ve Kademeli Çalışma Kâğıdı", description: "MEB kazanım kodunu girerek 40 dakikalık 5E ders planı ve seviyeli etkinlik üretme." },
-      { minuteRange: "20-30 dk", activity: "İdari İşler & Zümre Kararları Düzenleme", description: "Zümre tutanağını veya yıllık planı yükleyip eylem tablosuna ve özet raporlara çevirme." },
-      { minuteRange: "30-40 dk", activity: "Sentetik Veri Üretimi & Excel Entegrasyonu", description: "Öğrenci sınav veya deney verilerini CSV/Excel formatında üretip analiz etme." }
+      { minuteRange: "00-10 dk", activity: "1 · Oyun Yaptırın (Kodsuz Çalışan Çıktı)", description: "Ayarlar → Yetenekler → dosya oluşturma kontrolü. Tek cümleyle eşleştirme oyunu (12 kavram, süre, puan), takım yarışması ve iki kaydırıcılı simülasyon üretimi." },
+      { minuteRange: "10-20 dk", activity: "2 · Belgeleri Karşılaştırın", description: "İki belgeyi sürükleyip bırakma, doğru olanı belirtme; Yıllık Plandaki tarih ve haftaları MEB Çalışma Takvimine göre düzenletip düzeltilmiş yeni belgeyi alma." },
+      { minuteRange: "20-30 dk", activity: "3 · Tasarım Yaptırın", description: "Afiş, pano ve sunum kartı tasarımı. 16:9 ders afişi istemi yazma ve beğenilmeyen bölümleri söyleyerek yinelemeli güncelleme." },
+      { minuteRange: "30-40 dk", activity: "4 · Plan, Kâğıt ve Üç Değişmez Kural", description: "Tablo hâlinde 40 dakikalık ders planı (süre, öğretmen, öğrenci, materyal), 3 seviyeli çalışma kâğıdı, ilk taslağı en az 3 kez düzelttirme ve öğrenci verisi gizliliği." }
     ],
     keyTools: [
-      { name: "Claude AI", url: "https://claude.ai", purpose: "200k token bağlam, Artifacts arayüzü ve üstün Türkçe pedagojik üslup" },
-      { name: "ChatGPT", url: "https://chatgpt.com", purpose: "Ders planı ve idari tablo biçimlendirme alternatifleri" },
-      { name: "Diffit", url: "https://web.diffit.me", purpose: "Farklılaştırılmış kademeli çalışma kâğıdı şablonları" },
-      { name: "Excel / E-Tablolar", url: "https://sheets.google.com", purpose: "Sentetik not listesi ve başarı analizi tablosu" }
+      { name: "Claude (claude.ai)", url: "https://claude.ai", purpose: "Kodsuz çalışan oyun/simülasyon, belge karşılaştırma ve düzeltme, 16:9 afiş tasarımı, tablo plan ve çalışma kâğıdı" },
+      { name: "Claude Ayarlar → Yetenekler", url: "https://claude.ai/settings/capabilities", purpose: "Başlamadan önce dosya oluşturma yeteneğini etkinleştirme" }
     ],
-    practicalExercise: "Önümüzdeki hafta işleyeceğiniz kazanım için Claude ile 40 dakikalık bir 5E ders planı, Diffit ile 1 adet kademeli çalışma kâğıdı ve sınıfta analiz ettireceğiniz 15 satırlık sentetik bir veri tablosu oluşturun.",
-    samplePrompt: "Rol: Kıdemli Öğretim Tasarımcısı ve MEB Müfredat Uzmanı.\nKazanım: [Ders] dersi, [Sınıf] seviyesinde '[Kazanım Kodu/Adı]'.\nGörev:\n1. 40 dakikalık 5E modeli ders planı hazırla (Giriş 5dk, Keşfetme 15dk, Açıklama 10dk, Derinleştirme 7dk, Değerlendirme 3dk).\n2. Bu derste dağıtılacak 1 sayfalık çalışma kâğıdı hazırla.\n3. Öğrencilerin derste grafik çizebilmesi için 15 satırlık gerçekçi bir sentetik veri tablosu oluştur (CSV formatında).",
+    practicalExercise: "Önce Claude'da Ayarlar → Yetenekler → dosya oluşturma ayarını açın. Ardından branşınızdan bir konu için tek cümleyle oynanan bir eşleştirme veya takım yarışması yaptırın; en az 3 kez düzeltme isteyerek ('Yazıları iki kat büyüt, projeksiyondan okunacak', 'Yanlışta oyun bitmesin, puan düşsün' vb.) akıllı tahtada oynanacak hâle getirin.",
+    samplePrompt: "1 · OYUN (Eşleştirme): \"[Konu] için eşleştirme oyunu yap. 12 kavram, süre ve puan olsun.\"\n\n2 · BELGE KARŞILAŞTIRMA: \"İki belge yükledim. Eklediğim Yıllık Plandaki tarih ve haftaları MEB Çalışma takvimindeki tarih ve haftalara göre düzenle ve yeni bir belge olarak bana ver\"\n\n3 · TASARIM: \"Öğretmenlere Claude'u tanıtan, derste yansıtılacak 16:9 bir afiş tasarla. Hazır istemler ve kurallar da olsun.\"\n\n4 · PLAN & KÂĞIT:\n• Ders Planı: \"Bu kazanım için 40 dakikalık plan yaz. Tablo olsun: süre, öğretmen, öğrenci, materyal.\"\n• Çalışma Kâğıdı: \"Üç seviyede çalışma kâğıdı: destek, temel, zenginleştirme. Cevap anahtarı sonda olsun.\"",
     materials: [
-      { title: "5E Modeli Ders Planı Şablonu (Word)", type: "sablon" },
-      { title: "Sentetik Veri ve Excel Analiz Rehberi", type: "belge" }
+      { title: "4. Hafta Ekran Afişi — Claude (16:9)", url: "/assets/aistudio/Claude___Ekran_Afi_i_16_9_e0e8823a.png", type: "belge" },
+      { title: "Claude Hazır İstemler (Oyun, Belge, Tasarım, Plan)", type: "sablon" },
+      { title: "İlk Taslağı Düzelttirme ve 3 Değişmez Kural Kontrol Listesi", type: "belge" }
     ],
-    notes: "İdari dokümanlar işlenirken öğrenci ve öğretmen adlarının gizliliğine dikkat edilmelidir."
+    notes: "Başlamadan: Ayarlar → Yetenekler → dosya oluşturma açık olmalı. Ücretsiz planda: oyun bağlantıyla paylaşılamaz — tahtadan oynatın. Üç değişmez kural: (1) Üç kez düzelttirmeden sınıfa götürmeyin, (2) İçerik sizin, biçim Claude'un — kavramları siz verin, (3) Öğrenci bilgisi girilmez: ad, not, fotoğraf yok."
   },
   {
     id: "hafta-5",

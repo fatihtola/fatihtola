@@ -113,6 +113,14 @@
           "type": "boolean",
           "description": "Flag indicating if this week was created by an admin"
         },
+        "posterImageUrl": {
+          "type": "string",
+          "description": "Optional local URL for the session screen poster image"
+        },
+        "posterDetails": {
+          "type": "object",
+          "description": "Optional structured poster columns, ready prompts, revision tips, and classroom rules"
+        },
         "updatedAt": {
           "type": "string",
           "description": "ISO timestamp of last update"

@@ -22,7 +22,14 @@ import {
   Table as TableIcon,
   LayoutGrid,
   ArrowRight,
-  Layers
+  Layers,
+  Image as ImageIcon,
+  Maximize2,
+  Download,
+  X,
+  AlertTriangle,
+  Settings,
+  Lightbulb
 } from 'lucide-react';
 import { WeekSession } from '../types';
 import { CURRICULUM_UNITS, HAZIRLIK_OTURUMU } from '../data/curriculumData';
@@ -51,6 +58,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [showPrepSession, setShowPrepSession] = useState<boolean>(false);
+  const [lightboxPoster, setLightboxPoster] = useState<{ url: string; title: string } | null>(null);
 
   const toggleWeek = (id: string) => {
     setExpandedWeekId(prev => prev === id ? null : id);
@@ -602,6 +610,218 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                         </div>
                       )}
 
+                      {/* Ders Afişi & Etkileşimli Hazır İstem Kartları */}
+                      {(week.posterImageUrl || week.posterDetails) && (
+                        <div className="space-y-4 rounded-2xl border border-amber-500/25 bg-gradient-to-b from-slate-950/90 via-slate-950/75 to-slate-900/70 p-4 sm:p-5">
+                          {/* Poster Image Preview */}
+                          {week.posterImageUrl && (
+                            <div className="space-y-2.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                  <ImageIcon className="w-4 h-4 text-amber-400" />
+                                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                                    Derste Yansıtılacak Ekran Afişi (16:9)
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setLightboxPoster({
+                                        url: week.posterImageUrl!,
+                                        title: week.title
+                                      })
+                                    }
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors"
+                                  >
+                                    <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
+                                    <span>Tam Ekran Aç</span>
+                                  </button>
+                                  <a
+                                    href={week.posterImageUrl}
+                                    download="Claude_4_Hafta_Ekran_Afisi_16_9.png"
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 text-xs font-semibold border border-amber-500/40 transition-colors"
+                                  >
+                                    <Download className="w-3.5 h-3.5" />
+                                    <span>Afişi İndir</span>
+                                  </a>
+                                </div>
+                              </div>
+                              <div
+                                onClick={() =>
+                                  setLightboxPoster({
+                                    url: week.posterImageUrl!,
+                                    title: week.title
+                                  })
+                                }
+                                className="group relative rounded-xl overflow-hidden border border-slate-800 bg-slate-900 cursor-zoom-in shadow-lg"
+                              >
+                                <img
+                                  src={week.posterImageUrl}
+                                  alt={week.title}
+                                  className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]"
+                                />
+                                <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/20 transition-colors flex items-end justify-end p-3">
+                                  <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/90 text-white text-[11px] font-semibold border border-slate-700">
+                                    <Maximize2 className="w-3 h-3 text-amber-400" />
+                                    Büyütmek için tıklayın
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Structured Poster Details */}
+                          {week.posterDetails && (
+                            <div className="space-y-4 pt-1">
+                              {/* 4 Columns of Ready Prompts */}
+                              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+                                {week.posterDetails.columns.map((col) => (
+                                  <div
+                                    key={col.number}
+                                    className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-2.5"
+                                  >
+                                    <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+                                      <span className="w-6 h-6 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-extrabold flex items-center justify-center shrink-0">
+                                        {col.number}
+                                      </span>
+                                      <h6 className="text-xs font-extrabold tracking-wide text-amber-300 uppercase">
+                                        {col.title}
+                                      </h6>
+                                    </div>
+
+                                    <p className="text-xs text-slate-300 leading-relaxed">
+                                      {col.intro}
+                                    </p>
+
+                                    {col.steps && col.steps.length > 0 && (
+                                      <ol className="space-y-1 text-[11px] text-slate-300 bg-slate-950/70 rounded-lg p-2.5 border border-slate-800/80">
+                                        {col.steps.map((step, sIdx) => (
+                                          <li key={sIdx} className="flex items-start gap-2">
+                                            <span className="font-mono font-bold text-amber-400 shrink-0">
+                                              {sIdx + 1}.
+                                            </span>
+                                            <span>{step}</span>
+                                          </li>
+                                        ))}
+                                      </ol>
+                                    )}
+
+                                    <div className="space-y-2 mt-auto">
+                                      {col.cards.map((card, cIdx) => {
+                                        const cardCopyId = `${week.id}-col-${col.number}-card-${cIdx}`;
+                                        const isCardCopied = copiedPromptId === cardCopyId;
+                                        return (
+                                          <div
+                                            key={cIdx}
+                                            className="p-2.5 rounded-lg bg-slate-950/85 border border-slate-800 border-l-2 border-l-amber-500/80 space-y-1.5"
+                                          >
+                                            <div className="flex items-center justify-between gap-2">
+                                              <span className="text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                                                {card.label}
+                                              </span>
+                                              <button
+                                                type="button"
+                                                onClick={() => copyPrompt(card.prompt, cardCopyId)}
+                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white text-[10px] font-semibold transition-colors"
+                                                title="Hazır istemi kopyala"
+                                              >
+                                                {isCardCopied ? (
+                                                  <>
+                                                    <Check className="w-2.5 h-2.5 text-emerald-300" />
+                                                    <span>Kopyalandı</span>
+                                                  </>
+                                                ) : (
+                                                  <>
+                                                    <Copy className="w-2.5 h-2.5" />
+                                                    <span>Kopyala</span>
+                                                  </>
+                                                )}
+                                              </button>
+                                            </div>
+                                            <p className="text-[11px] font-mono text-slate-200 leading-relaxed">
+                                              “{card.prompt}”
+                                            </p>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+
+                                    {col.calloutNote && (
+                                      <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200/95 leading-relaxed">
+                                        {col.calloutNote}
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+
+                              {/* Revision Tips & 3 Unbreakable Rules */}
+                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                                <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+                                  <h6 className="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                                    <Lightbulb className="w-4 h-4 text-amber-400 shrink-0" />
+                                    {week.posterDetails.revisionTitle}
+                                  </h6>
+                                  <div className="flex flex-wrap gap-2">
+                                    {week.posterDetails.revisionTips.map((tip, tIdx) => {
+                                      const tipCopyId = `${week.id}-rev-${tIdx}`;
+                                      const isTipCopied = copiedPromptId === tipCopyId;
+                                      return (
+                                        <button
+                                          key={tIdx}
+                                          type="button"
+                                          onClick={() => copyPrompt(tip, tipCopyId)}
+                                          className="text-left inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-blue-500/50 text-[11px] text-slate-200 transition-colors"
+                                          title="Düzeltme komutunu kopyalamak için tıklayın"
+                                        >
+                                          <span>“{tip}”</span>
+                                          {isTipCopied ? (
+                                            <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                                          ) : (
+                                            <Copy className="w-3 h-3 text-slate-500 shrink-0" />
+                                          )}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+
+                                <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-500/30 space-y-2.5">
+                                  <h6 className="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                                    {week.posterDetails.rulesTitle}
+                                  </h6>
+                                  <ol className="space-y-1.5 text-xs text-slate-200">
+                                    {week.posterDetails.rules.map((rule, rIdx) => (
+                                      <li key={rIdx} className="flex items-start gap-2">
+                                        <span className="font-mono font-extrabold text-amber-400 shrink-0">
+                                          {rIdx + 1}.
+                                        </span>
+                                        <span className="leading-relaxed">{rule}</span>
+                                      </li>
+                                    ))}
+                                  </ol>
+                                </div>
+                              </div>
+
+                              {/* Bottom Status Bar (Before Starting & Free Tier Note) */}
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                                <div className="flex items-center gap-2 text-slate-200">
+                                  <Settings className="w-4 h-4 text-amber-400 shrink-0" />
+                                  <span className="font-semibold text-amber-300">
+                                    {week.posterDetails.beforeStarting}
+                                  </span>
+                                </div>
+                                <div className="text-slate-300 sm:text-right font-medium">
+                                  {week.posterDetails.freeTierNote}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {/* Kazanımlar (Learning Outcomes) */}
                       <div>
                         <h5 className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
@@ -729,18 +949,35 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                             Ek Belgeler & Şablonlar
                           </h6>
                           <div className="flex flex-wrap gap-2">
-                            {week.materials.map((m, idx) => (
-                              <div
-                                key={idx}
-                                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300"
-                              >
-                                <FileText className="w-3.5 h-3.5 text-blue-400" />
-                                <span>{m.title}</span>
-                                <span className="text-[10px] font-mono uppercase text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded">
-                                  {m.type}
-                                </span>
-                              </div>
-                            ))}
+                            {week.materials.map((m, idx) =>
+                              m.url ? (
+                                <a
+                                  key={idx}
+                                  href={m.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-blue-500/50 text-xs text-slate-200 transition-colors"
+                                >
+                                  <FileText className="w-3.5 h-3.5 text-blue-400" />
+                                  <span>{m.title}</span>
+                                  <ExternalLink className="w-3 h-3 text-blue-400" />
+                                  <span className="text-[10px] font-mono uppercase text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded">
+                                    {m.type}
+                                  </span>
+                                </a>
+                              ) : (
+                                <div
+                                  key={idx}
+                                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300"
+                                >
+                                  <FileText className="w-3.5 h-3.5 text-blue-400" />
+                                  <span>{m.title}</span>
+                                  <span className="text-[10px] font-mono uppercase text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded">
+                                    {m.type}
+                                  </span>
+                                </div>
+                              )
+                            )}
                           </div>
                         </div>
                       )}
@@ -750,6 +987,50 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
               );
             })
           )}
+        </div>
+      )}
+
+      {/* Full-Screen Poster Lightbox Modal */}
+      {lightboxPoster && (
+        <div
+          onClick={() => setLightboxPoster(null)}
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-6xl w-full bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-800 bg-slate-900/95">
+              <span className="text-xs sm:text-sm font-bold text-white truncate">
+                {lightboxPoster.title} — 16:9 Ekran Afişi
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={lightboxPoster.url}
+                  download="Claude_4_Hafta_Ekran_Afisi_16_9.png"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>İndir</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setLightboxPoster(null)}
+                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                  aria-label="Kapat"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="p-2 sm:p-4 bg-slate-950 max-h-[82vh] overflow-auto flex items-center justify-center">
+              <img
+                src={lightboxPoster.url}
+                alt={lightboxPoster.title}
+                className="w-full h-auto rounded-lg"
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>

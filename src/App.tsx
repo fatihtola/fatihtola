@@ -91,7 +91,7 @@ export default function App() {
     }
   });
 
-  // Load weeks from localStorage or default (ensuring all 16 weeks are loaded and match PDF)
+  // Load weeks from localStorage or default (ensuring all 16 weeks are loaded and match PDF & Week 4 poster)
   const [weeks, setWeeks] = useState<WeekSession[]>(() => {
     try {
       const saved = localStorage.getItem('portal_weekly_curriculum');
@@ -104,7 +104,12 @@ export default function App() {
         const hasTopic = parsed.some((w: any) => Boolean(w.topic));
         const hasAppChain = parsed.some((w: any) => Boolean(w.appChain));
         if (Array.isArray(parsed) && parsed.length >= 16 && hasWeek16 && hasWeek1Brisk && hasWeek2Magic && hasWeek3Consensus && hasTopic && hasAppChain) {
-          return parsed;
+          const latestWeek4 = INITIAL_WEEKS.find((w) => w.id === 'hafta-4');
+          return parsed.map((w) =>
+            w.id === 'hafta-4' && latestWeek4 && (!w.posterImageUrl || !w.posterDetails)
+              ? latestWeek4
+              : w
+          );
         }
       }
       return INITIAL_WEEKS;
@@ -173,7 +178,7 @@ export default function App() {
       try {
         localStorage.setItem('portal_weekly_curriculum', JSON.stringify(cloudWeeks));
       } catch {}
-    }, weeks);
+    }, INITIAL_WEEKS);
 
     return () => unsub();
   }, []);
