@@ -52,7 +52,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
   isAdmin,
   onOpenAdminLogin
 }) => {
-  const [expandedWeekId, setExpandedWeekId] = useState<string | null>(weeks[0]?.id || null);
+  const [expandedWeekId, setExpandedWeekId] = useState<string | null>(null);
   const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
