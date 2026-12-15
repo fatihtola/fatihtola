@@ -105,11 +105,20 @@ export default function App() {
         const hasAppChain = parsed.some((w: any) => Boolean(w.appChain));
         if (Array.isArray(parsed) && parsed.length >= 16 && hasWeek16 && hasWeek1Brisk && hasWeek2Magic && hasWeek3Consensus && hasTopic && hasAppChain) {
           const latestWeek4 = INITIAL_WEEKS.find((w) => w.id === 'hafta-4');
-          return parsed.map((w) =>
-            w.id === 'hafta-4' && latestWeek4 && (!w.posterImageUrl || !w.posterDetails)
-              ? latestWeek4
-              : w
-          );
+          const gameTypesUrl = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
+          const gameTypesMaterial = latestWeek4?.materials.find((m) => m.url === gameTypesUrl);
+          return parsed.map((w) => {
+            if (w.id !== 'hafta-4' || !latestWeek4) return w;
+            if (!w.posterImageUrl || !w.posterDetails) return latestWeek4;
+            if (gameTypesMaterial && !(w.materials || []).some((m) => m.url === gameTypesUrl)) {
+              const existing = w.materials || [];
+              return {
+                ...w,
+                materials: [...existing.slice(0, 1), gameTypesMaterial, ...existing.slice(1)],
+              };
+            }
+            return w;
+          });
         }
       }
       return INITIAL_WEEKS;

@@ -949,8 +949,47 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                             Ek Belgeler & Şablonlar
                           </h6>
                           <div className="flex flex-wrap gap-2">
-                            {week.materials.map((m, idx) =>
-                              m.url ? (
+                            {week.materials.map((m, idx) => {
+                              const isImageMaterial = Boolean(
+                                m.url && /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(m.url)
+                              );
+                              if (isImageMaterial && m.url) {
+                                return (
+                                  <div
+                                    key={idx}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 text-xs text-slate-200 transition-colors"
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setLightboxPoster({
+                                          url: m.url!,
+                                          title: m.title
+                                        })
+                                      }
+                                      className="flex items-center gap-2 text-left hover:text-amber-300 transition-colors"
+                                      title="Belgeyi tam ekran incele"
+                                    >
+                                      <ImageIcon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                      <span>{m.title}</span>
+                                      <Maximize2 className="w-3 h-3 text-amber-400 shrink-0" />
+                                    </button>
+                                    <a
+                                      href={m.url}
+                                      download={m.url.split('/').pop() || 'belge.png'}
+                                      className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                                      title="Belgeyi indir"
+                                      aria-label={`${m.title} indir`}
+                                    >
+                                      <Download className="w-3 h-3" />
+                                    </a>
+                                    <span className="text-[10px] font-mono uppercase text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded">
+                                      {m.type}
+                                    </span>
+                                  </div>
+                                );
+                              }
+                              return m.url ? (
                                 <a
                                   key={idx}
                                   href={m.url}
@@ -976,8 +1015,8 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                                     {m.type}
                                   </span>
                                 </div>
-                              )
-                            )}
+                              );
+                            })}
                           </div>
                         </div>
                       )}
@@ -1002,12 +1041,12 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-800 bg-slate-900/95">
               <span className="text-xs sm:text-sm font-bold text-white truncate">
-                {lightboxPoster.title} — 16:9 Ekran Afişi
+                {lightboxPoster.title}
               </span>
               <div className="flex items-center gap-2 shrink-0">
                 <a
                   href={lightboxPoster.url}
-                  download="Claude_4_Hafta_Ekran_Afisi_16_9.png"
+                  download={lightboxPoster.url.split('/').pop() || 'belge.png'}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />

@@ -305,6 +305,7 @@ export const INITIAL_WEEKS: WeekSession[] = [
     samplePrompt: "1 · OYUN (Eşleştirme): \"[Konu] için eşleştirme oyunu yap. 12 kavram, süre ve puan olsun.\"\n\n2 · BELGE KARŞILAŞTIRMA: \"İki belge yükledim. Eklediğim Yıllık Plandaki tarih ve haftaları MEB Çalışma takvimindeki tarih ve haftalara göre düzenle ve yeni bir belge olarak bana ver\"\n\n3 · TASARIM: \"Öğretmenlere Claude'u tanıtan, derste yansıtılacak 16:9 bir afiş tasarla. Hazır istemler ve kurallar da olsun.\"\n\n4 · PLAN & KÂĞIT:\n• Ders Planı: \"Bu kazanım için 40 dakikalık plan yaz. Tablo olsun: süre, öğretmen, öğrenci, materyal.\"\n• Çalışma Kâğıdı: \"Üç seviyede çalışma kâğıdı: destek, temel, zenginleştirme. Cevap anahtarı sonda olsun.\"",
     materials: [
       { title: "4. Hafta Ekran Afişi — Claude (16:9)", url: "/assets/aistudio/Claude___Ekran_Afi_i_16_9_e0e8823a.png", type: "belge" },
+      { title: "Eğitsel Oyun Türleri ve Örnek İstemler (Oyunlaştırma Rehberi)", url: "/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png", type: "belge" },
       { title: "Claude Hazır İstemler (Oyun, Belge, Tasarım, Plan)", type: "sablon" },
       { title: "İlk Taslağı Düzelttirme ve 3 Değişmez Kural Kontrol Listesi", type: "belge" }
     ],

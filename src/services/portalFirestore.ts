@@ -146,6 +146,8 @@ export async function seedGroups(groups: TeacherGroup[]): Promise<void> {
  * If Firestore collection is empty, it automatically seeds it with initial data.
  */
 let hasMigratedWeek4Poster = false;
+let hasMigratedWeek4GameTypes = false;
+const WEEK4_GAME_TYPES_URL = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
 
 export function subscribeToCurriculum(
   onData: (weeks: WeekSession[]) => void,
@@ -169,6 +171,7 @@ export function subscribeToCurriculum(
       } else {
         const changedWeeks: WeekSession[] = [];
         const fallbackWeek4 = initialFallback.find((w) => w.id === 'hafta-4');
+        const gameTypesMaterial = fallbackWeek4?.materials.find((m) => m.url === WEEK4_GAME_TYPES_URL);
         const loadedWeeks = snapshot.docs.map((d) => {
           const raw = d.data() as WeekSession;
           if (
@@ -181,6 +184,26 @@ export function subscribeToCurriculum(
               changedWeeks.push(fallbackWeek4);
             }
             return fallbackWeek4;
+          }
+          if (
+            d.id === 'hafta-4' &&
+            gameTypesMaterial &&
+            !(raw.materials || []).some((m) => m.url === WEEK4_GAME_TYPES_URL)
+          ) {
+            const existingMaterials = raw.materials || [];
+            const updatedWeek4: WeekSession = {
+              ...raw,
+              materials: [
+                ...existingMaterials.slice(0, 1),
+                gameTypesMaterial,
+                ...existingMaterials.slice(1),
+              ],
+            };
+            if (!hasMigratedWeek4GameTypes) {
+              hasMigratedWeek4GameTypes = true;
+              changedWeeks.push(updatedWeek4);
+            }
+            return updatedWeek4;
           }
           const migrated = migrateNotebookLMInData(raw);
           if (migrated.changed) {
