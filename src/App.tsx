@@ -107,15 +107,20 @@ export default function App() {
           const latestWeek4 = INITIAL_WEEKS.find((w) => w.id === 'hafta-4');
           const gameTypesUrl = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
           const gameTypesMaterial = latestWeek4?.materials.find((m) => m.url === gameTypesUrl);
+          const removedTitles = new Set([
+            'Claude Hazır İstemler (Oyun, Belge, Tasarım, Plan)',
+            'İlk Taslağı Düzelttirme ve 3 Değişmez Kural Kontrol Listesi',
+          ]);
           return parsed.map((w) => {
             if (w.id !== 'hafta-4' || !latestWeek4) return w;
             if (!w.posterImageUrl || !w.posterDetails) return latestWeek4;
-            if (gameTypesMaterial && !(w.materials || []).some((m) => m.url === gameTypesUrl)) {
-              const existing = w.materials || [];
-              return {
-                ...w,
-                materials: [...existing.slice(0, 1), gameTypesMaterial, ...existing.slice(1)],
-              };
+            const existing = w.materials || [];
+            let nextMaterials = existing.filter((m) => !removedTitles.has(m.title));
+            if (gameTypesMaterial && !nextMaterials.some((m) => m.url === gameTypesUrl)) {
+              nextMaterials = [...nextMaterials.slice(0, 1), gameTypesMaterial, ...nextMaterials.slice(1)];
+            }
+            if (nextMaterials.length !== existing.length || nextMaterials.some((m, i) => m !== existing[i])) {
+              return { ...w, materials: nextMaterials };
             }
             return w;
           });

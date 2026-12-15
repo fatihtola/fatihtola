@@ -146,8 +146,12 @@ export async function seedGroups(groups: TeacherGroup[]): Promise<void> {
  * If Firestore collection is empty, it automatically seeds it with initial data.
  */
 let hasMigratedWeek4Poster = false;
-let hasMigratedWeek4GameTypes = false;
+let hasMigratedWeek4Materials = false;
 const WEEK4_GAME_TYPES_URL = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
+const REMOVED_WEEK4_MATERIAL_TITLES = new Set([
+  'Claude Hazır İstemler (Oyun, Belge, Tasarım, Plan)',
+  'İlk Taslağı Düzelttirme ve 3 Değişmez Kural Kontrol Listesi',
+]);
 
 export function subscribeToCurriculum(
   onData: (weeks: WeekSession[]) => void,
@@ -185,25 +189,36 @@ export function subscribeToCurriculum(
             }
             return fallbackWeek4;
           }
-          if (
-            d.id === 'hafta-4' &&
-            gameTypesMaterial &&
-            !(raw.materials || []).some((m) => m.url === WEEK4_GAME_TYPES_URL)
-          ) {
+          if (d.id === 'hafta-4') {
             const existingMaterials = raw.materials || [];
-            const updatedWeek4: WeekSession = {
-              ...raw,
-              materials: [
-                ...existingMaterials.slice(0, 1),
+            let nextMaterials = existingMaterials.filter(
+              (m) => !REMOVED_WEEK4_MATERIAL_TITLES.has(m.title)
+            );
+            let materialsChanged = nextMaterials.length !== existingMaterials.length;
+
+            if (
+              gameTypesMaterial &&
+              !nextMaterials.some((m) => m.url === WEEK4_GAME_TYPES_URL)
+            ) {
+              nextMaterials = [
+                ...nextMaterials.slice(0, 1),
                 gameTypesMaterial,
-                ...existingMaterials.slice(1),
-              ],
-            };
-            if (!hasMigratedWeek4GameTypes) {
-              hasMigratedWeek4GameTypes = true;
-              changedWeeks.push(updatedWeek4);
+                ...nextMaterials.slice(1),
+              ];
+              materialsChanged = true;
             }
-            return updatedWeek4;
+
+            if (materialsChanged) {
+              const updatedWeek4: WeekSession = {
+                ...raw,
+                materials: nextMaterials,
+              };
+              if (!hasMigratedWeek4Materials) {
+                hasMigratedWeek4Materials = true;
+                changedWeeks.push(updatedWeek4);
+              }
+              return updatedWeek4;
+            }
           }
           const migrated = migrateNotebookLMInData(raw);
           if (migrated.changed) {
