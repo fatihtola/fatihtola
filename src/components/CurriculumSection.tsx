@@ -610,67 +610,9 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                         </div>
                       )}
 
-                      {/* Ders Afişi & Etkileşimli Hazır İstem Kartları */}
-                      {(week.posterImageUrl || week.posterDetails) && (
+                      {/* Etkileşimli Hazır İstem Kartları & Kurallar */}
+                      {week.posterDetails && (
                         <div className="space-y-4 rounded-2xl border border-amber-500/25 bg-gradient-to-b from-slate-950/90 via-slate-950/75 to-slate-900/70 p-4 sm:p-5">
-                          {/* Poster Image Preview */}
-                          {week.posterImageUrl && (
-                            <div className="space-y-2.5">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                  <ImageIcon className="w-4 h-4 text-amber-400" />
-                                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                                    Derste Yansıtılacak Ekran Afişi (16:9)
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setLightboxPoster({
-                                        url: week.posterImageUrl!,
-                                        title: week.title
-                                      })
-                                    }
-                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors"
-                                  >
-                                    <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
-                                    <span>Tam Ekran Aç</span>
-                                  </button>
-                                  <a
-                                    href={week.posterImageUrl}
-                                    download="Claude_4_Hafta_Ekran_Afisi_16_9.png"
-                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 text-xs font-semibold border border-amber-500/40 transition-colors"
-                                  >
-                                    <Download className="w-3.5 h-3.5" />
-                                    <span>Afişi İndir</span>
-                                  </a>
-                                </div>
-                              </div>
-                              <div
-                                onClick={() =>
-                                  setLightboxPoster({
-                                    url: week.posterImageUrl!,
-                                    title: week.title
-                                  })
-                                }
-                                className="group relative rounded-xl overflow-hidden border border-slate-800 bg-slate-900 cursor-zoom-in shadow-lg"
-                              >
-                                <img
-                                  src={week.posterImageUrl}
-                                  alt={week.title}
-                                  className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]"
-                                />
-                                <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/20 transition-colors flex items-end justify-end p-3">
-                                  <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/90 text-white text-[11px] font-semibold border border-slate-700">
-                                    <Maximize2 className="w-3 h-3 text-amber-400" />
-                                    Büyütmek için tıklayın
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
                           {/* Structured Poster Details */}
                           {week.posterDetails && (
                             <div className="space-y-4 pt-1">
