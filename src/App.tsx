@@ -106,12 +106,31 @@ export default function App() {
         if (Array.isArray(parsed) && parsed.length >= 16 && hasWeek16 && hasWeek1Brisk && hasWeek2Magic && hasWeek3Consensus && hasTopic && hasAppChain) {
           const latestWeek4 = INITIAL_WEEKS.find((w) => w.id === 'hafta-4');
           const gameTypesUrl = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
+          const visualCodesUrl = '/assets/aistudio/bransa_gore_kod_b0eb1766.html';
           const gameTypesMaterial = latestWeek4?.materials.find((m) => m.url === gameTypesUrl);
           const removedTitles = new Set([
             'Claude Hazır İstemler (Oyun, Belge, Tasarım, Plan)',
             'İlk Taslağı Düzelttirme ve 3 Değişmez Kural Kontrol Listesi',
           ]);
           return parsed.map((w) => {
+            if (w.id === 'hafta-5') {
+              let changed = false;
+              const nextKeyTools = (w.keyTools || []).map((t) => {
+                if ((t.name === '200+ Görsel Kod Arşivi' || t.url === '#visual-codes') && t.url !== visualCodesUrl) {
+                  changed = true;
+                  return { ...t, url: visualCodesUrl };
+                }
+                return t;
+              });
+              const nextMaterials = (w.materials || []).map((m) => {
+                if (m.title === '200+ Eğitim Görsel Kod Sözlüğü (TR-EN)' && m.url !== visualCodesUrl) {
+                  changed = true;
+                  return { ...m, url: visualCodesUrl };
+                }
+                return m;
+              });
+              return changed ? { ...w, keyTools: nextKeyTools, materials: nextMaterials } : w;
+            }
             if (w.id !== 'hafta-4' || !latestWeek4) return w;
             if (!w.posterImageUrl || !w.posterDetails) return latestWeek4;
             const existing = w.materials || [];

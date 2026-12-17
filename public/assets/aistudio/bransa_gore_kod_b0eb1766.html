@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branşa Göre Kod Seçkisi — Öğretmen Rehber Afişleri</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter ve JetBrains Mono Fontları -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Temel Sayfa Stilleri */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f4f6f8;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* A4 Oranına Yakın Afiş Kartı */
+    .poster-card {
+      width: 100%;
+      max-width: 840px;
+      margin-left: auto;
+      margin-right: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+    }
+
+    /* Tıklanabilir ve Seçilebilir Kod Rozeti */
+    .code-badge {
+      font-family: 'JetBrains Mono', monospace;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      user-select: text;
+      -webkit-user-select: text;
+      word-break: break-word;
+      max-width: 100%;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      position: relative;
+    }
+
+    .code-badge:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .code-badge:active {
+      transform: translateY(0);
+    }
+
+    .code-badge.copied {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+      border-color: #059669 !important;
+    }
+
+    /* Toast Bildirimi Animasyonu */
+    #toast {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    /* Yazdırma / PDF Kaydetme Kuralları */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #posters-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+
+      .poster-card {
+        max-width: 100% !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border-radius: 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin: 0 !important;
+      }
+
+      .poster-card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .code-badge {
+        font-size: 0.72rem !important;
+        padding: 2px 7px !important;
+      }
+
+      .poster-table th,
+      .poster-table td {
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+        font-size: 0.8rem !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Üst Kontrol Çubuğu (Mobilde normal akışta, masaüstünde kompakt sticky, yazdırmada gizli) -->
+  <header class="no-print md:sticky md:top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+      <!-- Üst Satır: Başlık ve Anlık Arama Kutusu -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-snug">
+            BRANŞA GÖRE KOD SEÇKİSİ
+          </h1>
+          <p class="text-xs text-slate-500">
+            Kopyalamak için koda tıklayın veya metni seçin.
+          </p>
+        </div>
+
+        <!-- Anlık Arama Kutusu -->
+        <div class="relative w-full sm:w-64 min-w-[180px]">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Kod veya açıklama ara..."
+            class="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400 focus:bg-white transition"
+          />
+          <button
+            id="clear-search"
+            type="button"
+            title="Aramayı Temizle"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 rounded-md"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Alt Satır: Tamamen Responsive (Wrap) Branş Butonları -->
+      <nav aria-label="Branş Filtreleri" class="mt-2.5 pt-2.5 border-t border-slate-100">
+        <div id="tabs-container" class="flex flex-wrap items-center gap-1.5">
+          <!-- Sekmeler JS ile dinamik oluşturulur -->
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Alanı: Afişler -->
+  <main class="flex-1 py-5 sm:py-8 px-3 sm:px-6">
+    <div id="posters-container" class="max-w-5xl mx-auto flex flex-col gap-8 sm:gap-10">
+      <!-- Afişler JS ile oluşturulur -->
+    </div>
+
+    <!-- Arama Sonucu Bulunamadı Mesajı -->
+    <div id="empty-state" class="hidden max-w-md mx-auto text-center py-16 px-6 bg-white rounded-2xl border border-slate-200 shadow-sm">
+      <p class="text-base font-semibold text-slate-800">Eşleşen kod veya açıklama bulunamadı.</p>
+      <p class="text-sm text-slate-500 mt-1">Farklı bir anahtar kelime deneyin veya aramayı temizleyin.</p>
+      <button
+        id="reset-filters-btn"
+        type="button"
+        class="mt-4 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+      >
+        Tüm Afişleri Göster
+      </button>
+    </div>
+  </main>
+
+  <!-- Alt Bilgi (Yazdırmada Gizlenir) -->
+  <footer class="no-print py-6 text-center text-xs text-slate-400">
+    Branşa Göre Kod Seçkisi • 9 Ayrı Öğretmen Rehber Afişi • Tek Tıkla Kopyalama & A4 Baskı Uyumlu
+  </footer>
+
+  <!-- Sağ Alt Toast Bildirimi -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="no-print fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700/80"
+  >
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">Kopyalandı</span>
+  </div>
+
+  <script>
+    /**
+     * 9 Afişin Eksiksiz Veri Yapısı ve Branşa Özel Kurumsal Renk Paletleri
+     */
+    const POSTERS_DATA = [
+      {
+        id: 1,
+        shortTitle: '1. Fen Bilimleri',
+        title: 'Fen Bilimleri, Biyoloji, Kimya, Fizik',
+        footerText: 'Fen Bilimleri, Biyoloji, Kimya ve Fizik Öğretmenleri İçin Rehber Afiş',
+        columns: ['KOD', 'NE YAPAR', 'SINIFTA'],
+        theme: {
+          headerBg: '#064e3b',
+          headerAccent: '#10b981',
+          subHeaderBg: '#ecfdf5',
+          subHeaderText: '#065f46',
+          tableHeadBg: '#065f46',
+          tableHeadText: '#ffffff',
+          badgeBg: '#ecfdf5',
+          badgeText: '#065f46',
+          badgeBorder: '#a7f3d0',
+          rowStripe: '#f8faf9',
+          tabActiveBg: '#065f46',
+        },
+        rows: [
+          {
+            codes: ['/full labeled cross-section'],
+            desc: 'Nesneyi keser, iç yapıyı etiketler',
+            classroom: 'Tohum, çiçek, meyve, göz, kalp kesiti',
+          },
+          {
+            codes: ['/crosssection', '/cutaway', '/insideview'],
+            desc: 'Kesit ve iç görünüm',
+            classroom: 'Yaprak yapısı, toprak katmanları',
+          },
+          {
+            codes: ['/xray', '/seethrough', '/ghosted'],
+            desc: 'Yüzeyin altını gösterir',
+            classroom: 'İskelet, organ yerleşimi',
+          },
+          {
+            codes: ['/anatomy', '/human anatomy board', '/animal anatomy board'],
+            desc: 'Etiketli anatomi panosu',
+            classroom: 'Sistemler, organlar',
+          },
+          {
+            codes: ['/skeletonview', '/musclemap', '/organmap'],
+            desc: 'İskelet, kas, organ haritası',
+            classroom: 'Vücudumuzu tanıyalım',
+          },
+          {
+            codes: ['/cellularview', '/molecularview'],
+            desc: 'Hücresel ve moleküler görünüm',
+            classroom: 'Hücre, madde yapısı',
+          },
+          {
+            codes: ['/energyflow', '/forceanalysis', '/motionflow'],
+            desc: 'Enerji, kuvvet ve hareket akışı',
+            classroom: 'Kuvvet, basınç, enerji dönüşümü',
+          },
+          {
+            codes: ['/lifecycle'],
+            desc: 'Yaşam döngüsü',
+            classroom: 'Kelebek, kurbağa, bitki',
+          },
+          {
+            codes: ['/habitatview'],
+            desc: 'Canlıyı yaşam alanında gösterir',
+            classroom: 'Ekosistem, canlılar dünyası',
+          },
+          {
+            codes: ['/thermalview', '/infrared'],
+            desc: 'Isı görüntüsü etkisi',
+            classroom: 'Isı yalıtımı, ısı iletimi',
+          },
+          {
+            codes: ['/magneticfield', '/electricalfield'],
+            desc: 'Alan çizgileri',
+            classroom: 'Mıknatıs, elektrik',
+          },
+          {
+            codes: ['/soundwave', '/spectrogram'],
+            desc: 'Ses dalgası görselleştirme',
+            classroom: 'Ses konusu',
+          },
+        ],
+      },
+      {
+        id: 2,
+        shortTitle: '2. Teknoloji & Bilişim',
+        title: 'Teknoloji-Tasarım, Bilişim, Meslek Dersleri',
+        footerText: 'Teknoloji-Tasarım, Bilişim ve Meslek Dersleri Öğretmenleri İçin Rehber Afiş',
+        columns: ['KOD', 'NE YAPAR'],
+        theme: {
+          headerBg: '#1e3a5f',
+          headerAccent: '#38bdf8',
+          subHeaderBg: '#f0f9ff',
+          subHeaderText: '#1e3a5f',
+          tableHeadBg: '#1e40af',
+          tableHeadText: '#ffffff',
+          badgeBg: '#eff6ff',
+          badgeText: '#1e3a8a',
+          badgeBorder: '#bfdbfe',
+          rowStripe: '#f8fafc',
+          tabActiveBg: '#1e3a5f',
+        },
+        rows: [
+          {
+            codes: ['/labeled exploded view', '/explodedview'],
+            desc: 'Parçalara ayrılmış etiketli görünüm',
+          },
+          {
+            codes: ['/product teardown', '/complete parts map'],
+            desc: 'Ürünün içi ve her parçanın görevi',
+          },
+          {
+            codes: ['/assembly sequence', '/stepsequence', '/installation'],
+            desc: 'Montaj ve kurulum sırası',
+          },
+          {
+            codes: ['/mechanism flow', '/howitworks', '/mechanism'],
+            desc: 'Nasıl çalıştığını gösterir',
+          },
+          {
+            codes: ['/power signal path', '/wiringpath', '/connectionmap'],
+            desc: 'Elektrik ve sinyal yolu',
+          },
+          {
+            codes: ['/blueprint', '/schematic', '/technicaldrawing', '/wireframe'],
+            desc: 'Teknik çizim dili',
+          },
+          {
+            codes: ['/dimension sheet', '/dimensionlines', '/scalegrid'],
+            desc: 'Ölçülendirme',
+          },
+          {
+            codes: ['/isometric', '/cadview', '/multi-view product sheet'],
+            desc: 'Çoklu görünüm',
+          },
+          {
+            codes: ['/safety breakdown', '/hazardmap', '/protectivegear'],
+            desc: 'Atölye güvenliği — meslek liselerinde çok değerli',
+          },
+          {
+            codes: ['/repair diagnosis', '/faultfinder', '/decisiontree'],
+            desc: 'Arıza bulma, karar ağacı',
+          },
+          {
+            codes: ['/maintenance map', '/inspectionpoints'],
+            desc: 'Bakım ve kontrol noktaları',
+          },
+          {
+            codes: ['/checklist', '/quickreference', '/instructioncard'],
+            desc: 'Kontrol listesi ve hızlı başvuru kartı',
+          },
+        ],
+      },
+      {
+        id: 3,
+        shortTitle: '3. Sosyal & Tarih',
+        title: 'Sosyal Bilgiler, Tarih, Coğrafya',
+        footerText: 'Sosyal Bilgiler, Tarih ve Coğrafya Öğretmenleri İçin Rehber Afiş',
+        columns: ['KOD', 'NE YAPAR'],
+        theme: {
+          headerBg: '#9a3412',
+          headerAccent: '#65a30d',
+          subHeaderBg: '#fefce8',
+          subHeaderText: '#713f12',
+          tableHeadBg: '#4d7c0f',
+          tableHeadText: '#ffffff',
+          badgeBg: '#fff7ed',
+          badgeText: '#9a3412',
+          badgeBorder: '#fed7aa',
+          rowStripe: '#fafaf7',
+          tabActiveBg: '#9a3412',
+        },
+        rows: [
+          {
+            codes: ['/timelineboard', '/timeline'],
+            desc: 'Kronolojik zaman çizelgesi',
+          },
+          {
+            codes: ['/before after analysis', '/beforeafter', '/oldnew'],
+            desc: 'İki durumu karşılaştırma, değişimi etiketleme',
+          },
+          {
+            codes: ['/archaeological', '/timeworn'],
+            desc: 'Eskitilmiş, arkeolojik görünüm',
+          },
+          {
+            codes: ['/factory process map', '/factoryline'],
+            desc: 'Üretim süreci (sanayi, ekonomi konuları)',
+          },
+          {
+            codes: ['/contourmap'],
+            desc: 'Yükselti/eş yükselti görünümü',
+          },
+          {
+            codes: ['/scalecomparison', '/sizecomparison'],
+            desc: 'Büyüklük karşılaştırması',
+          },
+          {
+            codes: ['/transformation'],
+            desc: 'Bir şeyin zamanla dönüşümü',
+          },
+          {
+            codes: ['/panorama', '/overhead', '/topdown'],
+            desc: 'Geniş ve kuşbakışı görünüm',
+          },
+        ],
+      },
+      {
+        id: 4,
+        shortTitle: '4. Görsel Sanatlar',
+        title: 'Görsel Sanatlar, Tasarım, Medya',
+        footerText: 'Görsel Sanatlar, Tasarım ve Medya Öğretmenleri İçin Rehber Afiş',
+        columns: ['KOD', 'NE YAPAR'],
+        theme: {
+          headerBg: '#581c87',
+          headerAccent: '#fb7185',
+          subHeaderBg: '#fdf2f8',
+          subHeaderText: '#701a75',
+          tableHeadBg: '#6b21a8',
+          tableHeadText: '#ffffff',
+          badgeBg: '#faf5ff',
+          badgeText: '#6b21a8',
+          badgeBorder: '#e9d5ff',
+          rowStripe: '#fcfaff',
+          tabActiveBg: '#581c87',
+        },
+        rows: [
+          {
+            codes: ['/compositionmap'],
+            desc: 'Kompozisyon analizi: odak noktası, üçte bir kuralı, negatif alan, renk dengesi',
+          },
+          {
+            codes: ['/oilpaint', '/watercolor', '/gouache', '/inkwash'],
+            desc: 'Resim teknikleri',
+          },
+          {
+            codes: ['/linocut', '/woodcut', '/stainedglass', '/origami', '/papercraft'],
+            desc: 'Baskı ve el sanatları teknikleri',
+          },
+          {
+            codes: ['/chiaroscuro', '/silhouette', '/rimlight', '/goldenhour'],
+            desc: 'Işık ve gölge',
+          },
+          {
+            codes: ['/comicpanel', '/manga', '/poster', '/magazinecover', '/albumcover'],
+            desc: 'Grafik tasarım biçimleri',
+          },
+          {
+            codes: ['/pixelart', '/lowpoly', '/voxel'],
+            desc: 'Dijital sanat biçimleri',
+          },
+          {
+            codes: ['/duotone', '/halftone', '/prismatic'],
+            desc: 'Renk teknikleri',
+          },
+          {
+            codes: ['/shotsetup', '/camera lighting diagram'],
+            desc: 'Fotoğraf/film çekim düzeninin çözümlenmesi',
+          },
+        ],
+      },
+      {
+        id: 5,
+        shortTitle: '5. Türkçe & Dil',
+        title: 'Türkçe, Edebiyat, Yabancı Dil',
+        footerText: 'Türkçe, Edebiyat ve Yabancı Dil Öğretmenleri İçin Rehber Afiş',
+        columns: ['KOD', 'NE YAPAR'],
+        theme: {
+          headerBg: '#7f1d1d',
+          headerAccent: '#d4a373',
+          subHeaderBg: '#fefcf6',
+          subHeaderText: '#7f1d1d',
+          tableHeadBg: '#881337',
+          tableHeadText: '#ffffff',
+          badgeBg: '#fff1f2',
+          badgeText: '#881337',
+          badgeBorder: '#fecdd3',
+          rowStripe: '#fdfbf7',
+          tabActiveBg: '#7f1d1d',
+        },
+        rows: [
+          {
+            codes: ['/visual learning whiteboard'],
+            desc: 'Konuyu diyagramlı bir öğrenme tahtasına çevirir',
+          },
+          {
+            codes: ['/annotatedphoto', '/callouts', '/labelmaker'],
+            desc: 'Fotoğrafa etiket ve açıklama balonu ekler — betimleme ve kelime öğretimi',
+          },
+          {
+            codes: ['/captioncard'],
+            desc: 'Altyazı kartı — görsel + cümle eşleştirme',
+          },
+          {
+            codes: ['/comicpanel'],
+            desc: 'Metni çizgi roman karesine çevirir — yazma etkinliği',
+          },
+          {
+            codes: ['/stepsequence'],
+            note: 'storyboard benzeri',
+            desc: 'Olay örgüsünü sıraya dizer',
+          },
+          {
+            codes: ['/beforeafter'],
+            desc: 'Karakterin/durumun değişimi',
+          },
+          {
+            codes: ['/infographic'],
+            desc: 'Metni infografiğe çevirir',
+          },
+        ],
+      },
+      {
+        id: 6,
+        shortTitle: '6. Matematik',
+        title: 'Matematik ve Geometri',
+        footerText: 'Matematik ve Geometri Öğretmenleri İçin Rehber Afiş',
+        columns: ['KOD', 'NE YAPAR'],
+        theme: {
+          headerBg: '#0f172a',
+          headerAccent: '#06b6d4',
+          subHeaderBg: '#ecfeff',
+          subHeaderText: '#155e75',
+          tableHeadBg: '#0e7490',
+          tableHeadText: '#ffffff',
+          badgeBg: '#ecfeff',
+          badgeText: '#155e75',
+          badgeBorder: '#a5f3fc',
+          rowStripe: '#f8fbfc',
+          tabActiveBg: '#0f172a',
+        },
+        rows: [
+          {
+            codes: ['/dimensionview', '/dimensionlines'],
+            desc: 'Ölçülendirme çizgileri',
+          },
+          {
+            codes: ['/scalegrid', '/proportionmap'],
+            desc: 'Ölçek ve oran',
+          },
+          {
+            codes: ['/isometric', '/vanishingpoint'],
+            desc: 'İzometrik çizim, perspektif',
+          },
+          {
+            codes: ['/sizecomparison', '/scalecomparison'],
+            desc: 'Büyüklük karşılaştırması',
+          },
+          {
+            codes: ['/gridoverlay', '/mesh'],
+            desc: 'Izgara ve ağ görünümü',
+          },
+          {
+            codes: ['/featurematrix'],
+            desc: 'Karşılaştırma matrisi',
+          },
+        ],
+      },
+      {
+        id: 7,
+        shortTitle: '7. Beden & Sağlık',
+        title: 'Beden Eğitimi, Sağlık, Rehberlik',
+        footerText: 'Beden Eğitimi, Sağlık ve Rehberlik Öğretmenleri İçin Rehber Afiş',
+        columns: ['KOD', 'NE YAPAR'],
+        theme: {
+          headerBg: '#c2410c',
+          headerAccent: '#ef4444',
+          subHeaderBg: '#fff7ed',
+          subHeaderText: '#9a3412',
+          tableHeadBg: '#dc2626',
+          tableHeadText: '#ffffff',
+          badgeBg: '#fff7ed',
+          badgeText: '#c2410c',
+          badgeBorder: '#fed7aa',
+          rowStripe: '#fffaf7',
+          tabActiveBg: '#c2410c',
+        },
+        rows: [
+          {
+            codes: ['/rangeofmotion', '/motionpath', '/gestureguide'],
+            desc: 'Hareket açıklığı ve doğru hareket yolu',
+          },
+          {
+            codes: ['/posturemap'],
+            desc: 'Duruş analizi — oturma, kaldırma, çanta taşıma',
+          },
+          {
+            codes: ['/musclemap'],
+            desc: 'Çalışan kaslar',
+          },
+          {
+            codes: ['/safezones', '/warningpoints'],
+            desc: 'Güvenli alanlar ve uyarı noktaları',
+          },
+          {
+            codes: ['/behaviorsequence', '/interactionmap'],
+            desc: 'Davranış sırası ve etkileşim haritası',
+          },
+          {
+            codes: ['/stepsequence'],
+            desc: 'Adım adım hareket öğretimi',
+          },
+        ],
+      },
+      {
+        id: 8,
+        shortTitle: '8. Okul Öncesi & İlkokul',
+        title: 'Okul Öncesi ve İlkokul',
+        footerText: 'Okul Öncesi ve İlkokul Öğretmenleri İçin Rehber Afiş',
+        columns: ['KOD', 'NE YAPAR'],
+        theme: {
+          headerBg: '#b45309',
+          headerAccent: '#facc15',
+          subHeaderBg: '#fefce8',
+          subHeaderText: '#854d0e',
+          tableHeadBg: '#d97706',
+          tableHeadText: '#ffffff',
+          badgeBg: '#fef9c3',
+          badgeText: '#854d0e',
+          badgeBorder: '#fde047',
+          rowStripe: '#fffdf5',
+          tabActiveBg: '#b45309',
+        },
+        rows: [
+          {
+            codes: ['/labeled ingredient breakdown'],
+            desc: 'Bir yemeği malzemelerine ayırır ve etiketler — beslenme',
+          },
+          {
+            codes: ['/lifecycle'],
+            desc: 'Yaşam döngüsü',
+          },
+          {
+            codes: ['/360view'],
+            desc: 'Nesneyi her yönden gösterir',
+          },
+          {
+            codes: ['/claymation', '/clayrender', '/sticker'],
+            desc: 'Sevimli, çocuk dostu görsel biçimler',
+          },
+          {
+            codes: ['/educationalposter'],
+            desc: 'Sınıf panosu posteri',
+          },
+          {
+            codes: ['/sizecomparison'],
+            desc: 'Büyük-küçük kavramı',
+          },
+          {
+            codes: ['/whiteboard'],
+            desc: 'Konuyu tahta anlatımına çevirir',
+          },
+        ],
+      },
+      {
+        id: 9,
+        shortTitle: '9. Sınıf Yönetimi',
+        title: 'Sınıf Yönetimi ve Pano İşleri (Her Branş)',
+        footerText: 'Tüm Branşlar İçin Sınıf Yönetimi ve Pano İşleri Rehber Afişi',
+        columns: ['KOD', 'NE YAPAR'],
+        theme: {
+          headerBg: '#115e59',
+          headerAccent: '#f59e0b',
+          subHeaderBg: '#f0fdfa',
+          subHeaderText: '#115e59',
+          tableHeadBg: '#0f766e',
+          tableHeadText: '#ffffff',
+          badgeBg: '#f0fdfa',
+          badgeText: '#115e59',
+          badgeBorder: '#99f6e4',
+          rowStripe: '#f8fdfc',
+          tabActiveBg: '#115e59',
+        },
+        rows: [
+          {
+            codes: ['/educationalposter'],
+            desc: 'Bilgi + etiket + diyagram birleşimi poster',
+          },
+          {
+            codes: ['/infographic'],
+            desc: 'İnfografik',
+          },
+          {
+            codes: ['/checklist'],
+            desc: 'Kontrol listesi kartı',
+          },
+          {
+            codes: ['/instructioncard', '/quickreference'],
+            desc: 'Yönerge ve hızlı başvuru kartı',
+          },
+          {
+            codes: ['/legendkey'],
+            desc: 'Gösterge/anahtar kutusu',
+          },
+          {
+            codes: ['/stickynotes', '/postitwall'],
+            desc: 'Yapışkan not panosu görünümü',
+          },
+          {
+            codes: ['/arrows', '/highlighter', '/callouts'],
+            desc: 'Ok, vurgu ve açıklama balonu',
+          },
+        ],
+      },
+    ];
+
+    // Uygulama Durumu
+    let activeTab = 'all'; // 'all' veya 1..9
+    let searchQuery = '';
+    let toastTimer = null;
+
+    // DOM Referansları
+    const tabsContainer = document.getElementById('tabs-container');
+    const postersContainer = document.getElementById('posters-container');
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+    const emptyState = document.getElementById('empty-state');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+    const toastEl = document.getElementById('toast');
+    const toastMsgEl = document.getElementById('toast-message');
+
+    /**
+     * Panoya Metin Kopyalama (iFrame güvenli yöntem)
+     */
+    function copyToClipboard(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return true;
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          return true;
+        }
+        return false;
+      }
+    }
+
+    /**
+     * Sağ Alt Toast Bildirimini Gösterir
+     */
+    function showToast(code) {
+      toastMsgEl.textContent = `Kopyalandı: ${code}`;
+      toastEl.classList.remove('opacity-0', 'translate-y-3');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+        toastEl.classList.add('opacity-0', 'translate-y-3');
+      }, 2100);
+    }
+
+    /**
+     * Türkçe karakter duyarlı küçük harfe çevirme (arama için)
+     */
+    function normalizeText(str) {
+      return (str || '').toLocaleLowerCase('tr-TR').trim();
+    }
+
+    /**
+     * Üst Branş Sekmelerini Oluşturur (Yatay taşma olmadan alt satıra sarılır)
+     */
+    function renderTabs() {
+      tabsContainer.innerHTML = '';
+
+      // "Tümü (9)" Düğmesi
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      const isAllActive = activeTab === 'all';
+      allBtn.className = `px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+        isAllActive
+          ? 'bg-slate-900 text-white shadow-sm'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+      }`;
+      allBtn.textContent = 'Tümü (9)';
+      allBtn.addEventListener('click', () => {
+        activeTab = 'all';
+        renderTabs();
+        renderPosters();
+      });
+      tabsContainer.appendChild(allBtn);
+
+      // 9 Branş Sekmesi
+      POSTERS_DATA.forEach((poster) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = activeTab === poster.id;
+        btn.className = `px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+          isActive
+            ? 'text-white shadow-sm font-semibold'
+            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }`;
+        if (isActive) {
+          btn.style.backgroundColor = poster.theme.tabActiveBg;
+        }
+        btn.textContent = poster.shortTitle;
+        btn.addEventListener('click', () => {
+          activeTab = poster.id;
+          renderTabs();
+          renderPosters();
+        });
+        tabsContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * Afişleri Filtreleyerek Ekrana Çizer
+     */
+    function renderPosters() {
+      postersContainer.innerHTML = '';
+      const q = normalizeText(searchQuery);
+      let visiblePosterCount = 0;
+
+      POSTERS_DATA.forEach((poster) => {
+        // Sekme filtresi
+        if (activeTab !== 'all' && activeTab !== poster.id) return;
+
+        // Satır bazlı arama filtresi
+        const filteredRows = poster.rows.filter((row) => {
+          if (!q) return true;
+          const codesMatch = row.codes.some((c) => normalizeText(c).includes(q));
+          const descMatch = normalizeText(row.desc).includes(q);
+          const classroomMatch = row.classroom ? normalizeText(row.classroom).includes(q) : false;
+          const noteMatch = row.note ? normalizeText(row.note).includes(q) : false;
+          const titleMatch = normalizeText(poster.title).includes(q);
+          return codesMatch || descMatch || classroomMatch || noteMatch || titleMatch;
+        });
+
+        if (filteredRows.length === 0) return;
+
+        visiblePosterCount++;
+        const card = createPosterCard(poster, filteredRows);
+        postersContainer.appendChild(card);
+      });
+
+      // Boş durum kontrolü
+      if (visiblePosterCount === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Tek Bir Afiş Kartı DOM Öğesi Oluşturur
+     */
+    function createPosterCard(poster, rows) {
+      const { theme } = poster;
+      const article = document.createElement('article');
+      article.className = 'poster-card';
+
+      // 1. Üst Başlık Alanı
+      const header = document.createElement('div');
+      header.className = 'px-6 sm:px-8 pt-6 pb-5 text-white relative';
+      header.style.backgroundColor = theme.headerBg;
+      header.style.borderBottom = `4px solid ${theme.headerAccent}`;
+
+      header.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-white/75">
+            ÖĞRETMEN REHBER AFİŞİ • AFİŞ ${poster.id} / 9
+          </span>
+          <span class="no-print text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/15 text-white/90">
+            ${rows.length} Satır
+          </span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+          BRANŞA GÖRE KOD SEÇKİSİ
+        </h2>
+        <p class="mt-1.5 text-base sm:text-lg font-semibold text-white/95">
+          ${poster.id}. ${poster.title}
+        </p>
+        <p class="mt-1 text-xs sm:text-sm text-white/80">
+          Yapay zeka görsel üretiminde okul ortamında gerçekten işe yarayan kodlar.
+        </p>
+      `;
+      article.appendChild(header);
+
+      // 2. Tablo Alanı
+      const tableWrapper = document.createElement('div');
+      tableWrapper.className = 'p-3 sm:p-6 w-full';
+
+      const table = document.createElement('table');
+      table.className = 'poster-table w-full table-fixed border-collapse text-left';
+
+      // Tablo Başlığı
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      headRow.style.backgroundColor = theme.tableHeadBg;
+      headRow.style.color = theme.tableHeadText;
+
+      poster.columns.forEach((col, idx) => {
+        const th = document.createElement('th');
+        th.className = `py-2.5 px-2.5 sm:py-3 sm:px-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider ${
+          idx === 0 ? 'rounded-tl-lg' : ''
+        } ${idx === poster.columns.length - 1 ? 'rounded-tr-lg' : ''}`;
+        if (poster.columns.length === 3) {
+          th.style.width = idx === 0 ? '42%' : idx === 1 ? '30%' : '28%';
+        } else {
+          th.style.width = idx === 0 ? '48%' : '52%';
+        }
+        th.textContent = col;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      // Tablo Satırları
+      const tbody = document.createElement('tbody');
+      tbody.className = 'divide-y divide-slate-200/80 border-x border-b border-slate-200/80';
+
+      rows.forEach((row, rowIdx) => {
+        const tr = document.createElement('tr');
+        if (rowIdx % 2 === 1) {
+          tr.style.backgroundColor = theme.rowStripe;
+        }
+
+        // Sütun 1: Kod Rozetleri
+        const tdCodes = document.createElement('td');
+        tdCodes.className = 'py-2.5 px-2.5 sm:py-3 sm:px-4 align-top break-words';
+
+        const badgesWrap = document.createElement('div');
+        badgesWrap.className = 'flex flex-wrap items-center gap-1.5';
+
+        row.codes.forEach((code) => {
+          const badge = document.createElement('span');
+          badge.className = 'code-badge';
+          badge.style.backgroundColor = theme.badgeBg;
+          badge.style.color = theme.badgeText;
+          badge.style.border = `1px solid ${theme.badgeBorder}`;
+          badge.title = `Kopyalamak için tıklayın: ${code}`;
+          badge.textContent = code;
+
+          badge.addEventListener('click', () => {
+            // Kullanıcı mouse ile metin seçtiyse tıklamayı kopyalamaya zorlama
+            const selection = window.getSelection();
+            if (selection && selection.toString().length > 0) {
+              return;
+            }
+
+            copyToClipboard(code);
+            showToast(code);
+
+            // Kısa onay efekti
+            const originalText = badge.textContent;
+            badge.classList.add('copied');
+            badge.textContent = '✓ Kopyalandı';
+            setTimeout(() => {
+              badge.classList.remove('copied');
+              badge.textContent = originalText;
+            }, 950);
+          });
+
+          badgesWrap.appendChild(badge);
+        });
+
+        // Özel küçük not varsa (örn: storyboard benzeri)
+        if (row.note) {
+          const noteSpan = document.createElement('span');
+          noteSpan.className = 'text-xs italic text-slate-500 ml-1';
+          noteSpan.textContent = `(${row.note})`;
+          badgesWrap.appendChild(noteSpan);
+        }
+
+        tdCodes.appendChild(badgesWrap);
+        tr.appendChild(tdCodes);
+
+        // Sütun 2: Ne Yapar
+        const tdDesc = document.createElement('td');
+        tdDesc.className = 'py-2.5 px-2.5 sm:py-3 sm:px-4 align-top text-xs sm:text-sm text-slate-700 leading-relaxed break-words';
+        tdDesc.textContent = row.desc;
+        tr.appendChild(tdDesc);
+
+        // Sütun 3 (Sadece 1. Afiş için): Sınıfta
+        if (poster.columns.length === 3) {
+          const tdClass = document.createElement('td');
+          tdClass.className = 'py-2.5 px-2.5 sm:py-3 sm:px-4 align-top text-xs sm:text-sm text-slate-600 leading-relaxed break-words';
+          tdClass.textContent = row.classroom || '';
+          tr.appendChild(tdClass);
+        }
+
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      tableWrapper.appendChild(table);
+      article.appendChild(tableWrapper);
+
+      // 3. Afiş Alt Şeridi
+      const footer = document.createElement('div');
+      footer.className = 'px-6 sm:px-8 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-2 border-t border-slate-100';
+      footer.style.backgroundColor = theme.subHeaderBg;
+      footer.style.color = theme.subHeaderText;
+      footer.innerHTML = `
+        <span>${poster.footerText}</span>
+        <span class="opacity-75">Okul Panosu & Materyal Kılavuzu</span>
+      `;
+      article.appendChild(footer);
+
+      return article;
+    }
+
+    // Olay Dinleyicileri
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      if (searchQuery.trim().length > 0) {
+        clearSearchBtn.classList.remove('hidden');
+      } else {
+        clearSearchBtn.classList.add('hidden');
+      }
+      renderPosters();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderPosters();
+      searchInput.focus();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      activeTab = 'all';
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderTabs();
+      renderPosters();
+    });
+
+    // İlk Yükleme
+    renderTabs();
+    renderPosters();
+  </script>
+</body>
+</html>

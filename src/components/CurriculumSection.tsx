@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   Calendar, 
   Clock, 
@@ -29,7 +29,8 @@ import {
   X,
   AlertTriangle,
   Settings,
-  Lightbulb
+  Lightbulb,
+  Printer
 } from 'lucide-react';
 import { WeekSession } from '../types';
 import { CURRICULUM_UNITS, HAZIRLIK_OTURUMU } from '../data/curriculumData';
@@ -59,6 +60,11 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [showPrepSession, setShowPrepSession] = useState<boolean>(false);
   const [lightboxPoster, setLightboxPoster] = useState<{ url: string; title: string } | null>(null);
+  const [htmlDocModal, setHtmlDocModal] = useState<{ url: string; title: string } | null>(null);
+  const htmlIframeRef = useRef<HTMLIFrameElement | null>(null);
+
+  const isLocalHtmlUrl = (url?: string) =>
+    Boolean(url && url.startsWith('/') && /\.html?(\?.*)?$/i.test(url));
 
   const toggleWeek = (id: string) => {
     setExpandedWeekId(prev => prev === id ? null : id);
@@ -818,21 +824,51 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                             Oturumda Kullanılacak Araçlar
                           </h6>
                           <div className="space-y-2">
-                            {week.keyTools.map((t, idx) => (
-                              <div key={idx} className="flex items-center justify-between text-xs p-2 rounded-lg bg-slate-900 border border-slate-800/80">
-                                <span className="font-semibold text-white">{t.name}</span>
-                                <span className="text-slate-400 text-[11px] hidden sm:inline">{t.purpose}</span>
-                                <a
-                                  href={t.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-blue-400 hover:text-blue-300 flex items-center gap-1 text-[11px] font-medium"
-                                >
-                                  <span>Aç</span>
-                                  <ExternalLink className="w-3 h-3" />
-                                </a>
-                              </div>
-                            ))}
+                            {week.keyTools.map((t, idx) => {
+                              const isHtmlDoc = isLocalHtmlUrl(t.url);
+                              if (isHtmlDoc) {
+                                return (
+                                  <div
+                                    key={idx}
+                                    onClick={() => setHtmlDocModal({ url: t.url, title: t.name })}
+                                    className="flex items-center justify-between gap-2 text-xs p-2 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800/80 hover:border-blue-500/50 cursor-pointer transition-colors"
+                                  >
+                                    <span className="font-semibold text-white hover:text-blue-300 transition-colors">
+                                      {t.name}
+                                    </span>
+                                    <span className="text-slate-400 text-[11px] hidden sm:inline truncate">
+                                      {t.purpose}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setHtmlDocModal({ url: t.url, title: t.name });
+                                      }}
+                                      className="text-blue-400 hover:text-blue-300 flex items-center gap-1 text-[11px] font-medium shrink-0"
+                                    >
+                                      <span>Aç</span>
+                                      <Maximize2 className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                );
+                              }
+                              return (
+                                <div key={idx} className="flex items-center justify-between gap-2 text-xs p-2 rounded-lg bg-slate-900 border border-slate-800/80">
+                                  <span className="font-semibold text-white">{t.name}</span>
+                                  <span className="text-slate-400 text-[11px] hidden sm:inline truncate">{t.purpose}</span>
+                                  <a
+                                    href={t.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-blue-400 hover:text-blue-300 flex items-center gap-1 text-[11px] font-medium shrink-0"
+                                  >
+                                    <span>Aç</span>
+                                    <ExternalLink className="w-3 h-3" />
+                                  </a>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
 
@@ -931,6 +967,44 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                                   </div>
                                 );
                               }
+                              const isHtmlMaterial = isLocalHtmlUrl(m.url);
+                              if (isHtmlMaterial && m.url) {
+                                return (
+                                  <div
+                                    key={idx}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-blue-500/50 text-xs text-slate-200 transition-colors"
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setHtmlDocModal({
+                                          url: m.url!,
+                                          title: m.title
+                                        })
+                                      }
+                                      className="flex items-center gap-2 text-left hover:text-blue-300 transition-colors"
+                                      title="Rehber sayfasını aç"
+                                    >
+                                      <FileText className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                                      <span>{m.title}</span>
+                                      <Maximize2 className="w-3 h-3 text-blue-400 shrink-0" />
+                                    </button>
+                                    <a
+                                      href={m.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                                      title="Yeni sekmede aç"
+                                      aria-label={`${m.title} yeni sekmede aç`}
+                                    >
+                                      <ExternalLink className="w-3 h-3" />
+                                    </a>
+                                    <span className="text-[10px] font-mono uppercase text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded">
+                                      {m.type}
+                                    </span>
+                                  </div>
+                                );
+                              }
                               return m.url ? (
                                 <a
                                   key={idx}
@@ -1009,6 +1083,69 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                 src={lightboxPoster.url}
                 alt={lightboxPoster.title}
                 className="w-full h-auto rounded-lg"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full-Screen Interactive HTML Document Modal */}
+      {htmlDocModal && (
+        <div
+          onClick={() => setHtmlDocModal(null)}
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-5"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-6xl w-full bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]"
+          >
+            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-800 bg-slate-900/95 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 text-blue-400 shrink-0" />
+                <span className="text-xs sm:text-sm font-bold text-white truncate">
+                  {htmlDocModal.title}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      htmlIframeRef.current?.contentWindow?.print();
+                    } catch {
+                      window.open(htmlDocModal.url, '_blank', 'noopener,noreferrer');
+                    }
+                  }}
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors"
+                >
+                  <Printer className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Yazdır / PDF</span>
+                </button>
+                <a
+                  href={htmlDocModal.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Yeni Sekmede Aç</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setHtmlDocModal(null)}
+                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                  aria-label="Kapat"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 bg-white overflow-hidden">
+              <iframe
+                ref={htmlIframeRef}
+                src={htmlDocModal.url}
+                title={htmlDocModal.title}
+                className="w-full h-[82vh] border-0 block bg-white"
               />
             </div>
           </div>

@@ -334,12 +334,12 @@ export const INITIAL_WEEKS: WeekSession[] = [
     keyTools: [
       { name: "ChatGPT Görsel (Vision)", url: "https://chatgpt.com", purpose: "Görsel analiz, parça etiketleme ve diyagram üretimi" },
       { name: "Gemini Görsel", url: "https://gemini.google.com", purpose: "Yüksek çözünürlüklü görsel çözümleme ve ders şemaları" },
-      { name: "200+ Görsel Kod Arşivi", url: "#visual-codes", purpose: "Pedagojik görsel prompt anahtar kelimeleri ve stilleri" }
+      { name: "200+ Görsel Kod Arşivi", url: "/assets/aistudio/bransa_gore_kod_b0eb1766.html", purpose: "Pedagojik görsel prompt anahtar kelimeleri ve stilleri" }
     ],
     practicalExercise: "Dersinizde geçen karmaşık bir yapı veya aletin fotoğrafını yükleyin; 1 adet numaralandırılmış etiketli kesit şeması ve 200+ görsel koddan yararlanarak 1 adet infografik pano görseli türetin.",
     samplePrompt: "Görsel İstemi: 'A clear pedagogical textbook cross-section diagram of [Konu - örn: Bitki Hücresi / Kalp Kesiti / Yanardağ], labeled with pointer callouts and numbers 1 to 6, clean flat vector educational poster style, high contrast, white background, no clutter, 4k --ar 16:9'",
     materials: [
-      { title: "200+ Eğitim Görsel Kod Sözlüğü (TR-EN)", type: "sablon" },
+      { title: "200+ Eğitim Görsel Kod Sözlüğü (TR-EN)", url: "/assets/aistudio/bransa_gore_kod_b0eb1766.html", type: "sablon" },
       { title: "Diyagram ve Kesit Tasarımı İpuçları", type: "belge" }
     ],
     notes: "Diyagramlarda numara ve işaretçilerin net çıkması için açık renkli ve sade arka plan tercih edilmelidir."

@@ -147,7 +147,9 @@ export async function seedGroups(groups: TeacherGroup[]): Promise<void> {
  */
 let hasMigratedWeek4Poster = false;
 let hasMigratedWeek4Materials = false;
+let hasMigratedWeek5VisualCodes = false;
 const WEEK4_GAME_TYPES_URL = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
+const WEEK5_VISUAL_CODES_URL = '/assets/aistudio/bransa_gore_kod_b0eb1766.html';
 const REMOVED_WEEK4_MATERIAL_TITLES = new Set([
   'Claude Hazır İstemler (Oyun, Belge, Tasarım, Plan)',
   'İlk Taslağı Düzelttirme ve 3 Değişmez Kural Kontrol Listesi',
@@ -218,6 +220,41 @@ export function subscribeToCurriculum(
                 changedWeeks.push(updatedWeek4);
               }
               return updatedWeek4;
+            }
+          }
+          if (d.id === 'hafta-5') {
+            let week5Changed = false;
+            const nextKeyTools = (raw.keyTools || []).map((t) => {
+              if (
+                (t.name === '200+ Görsel Kod Arşivi' || t.url === '#visual-codes') &&
+                t.url !== WEEK5_VISUAL_CODES_URL
+              ) {
+                week5Changed = true;
+                return { ...t, url: WEEK5_VISUAL_CODES_URL };
+              }
+              return t;
+            });
+            const nextMaterials = (raw.materials || []).map((m) => {
+              if (
+                m.title === '200+ Eğitim Görsel Kod Sözlüğü (TR-EN)' &&
+                m.url !== WEEK5_VISUAL_CODES_URL
+              ) {
+                week5Changed = true;
+                return { ...m, url: WEEK5_VISUAL_CODES_URL };
+              }
+              return m;
+            });
+            if (week5Changed) {
+              const updatedWeek5: WeekSession = {
+                ...raw,
+                keyTools: nextKeyTools,
+                materials: nextMaterials,
+              };
+              if (!hasMigratedWeek5VisualCodes) {
+                hasMigratedWeek5VisualCodes = true;
+                changedWeeks.push(updatedWeek5);
+              }
+              return updatedWeek5;
             }
           }
           const migrated = migrateNotebookLMInData(raw);
