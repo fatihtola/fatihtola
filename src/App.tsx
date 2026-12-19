@@ -104,7 +104,8 @@ export default function App() {
         const hasTopic = parsed.some((w: any) => Boolean(w.topic));
         const hasAppChain = parsed.some((w: any) => Boolean(w.appChain));
         if (Array.isArray(parsed) && parsed.length >= 16 && hasWeek16 && hasWeek1Brisk && hasWeek2Magic && hasWeek3Consensus && hasTopic && hasAppChain) {
-          const latestWeek4 = INITIAL_WEEKS.find((w) => w.id === 'hafta-4');
+          const initialMap = new Map(INITIAL_WEEKS.map((w) => [w.id, w]));
+          const latestWeek4 = initialMap.get('hafta-4');
           const gameTypesUrl = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
           const visualCodesUrl = '/assets/aistudio/bransa_gore_kod_b0eb1766.html';
           const gameTypesMaterial = latestWeek4?.materials.find((m) => m.url === gameTypesUrl);
@@ -112,7 +113,22 @@ export default function App() {
             'Claude Hazır İstemler (Oyun, Belge, Tasarım, Plan)',
             'İlk Taslağı Düzelttirme ve 3 Değişmez Kural Kontrol Listesi',
           ]);
+          const reorderedIds = new Set(['hafta-6', 'hafta-7', 'hafta-8', 'hafta-9', 'hafta-10', 'hafta-11', 'hafta-12']);
+          const needsReorder6To12 =
+            !parsed.some((w) => w.id === 'hafta-6' && w.title?.includes('Lumen5')) ||
+            !parsed.some((w) => w.id === 'hafta-7' && w.title?.includes('Tinkercad')) ||
+            !parsed.some((w) => w.id === 'hafta-8' && w.title?.includes('Seslendirme')) ||
+            !parsed.some((w) => w.id === 'hafta-11' && w.title?.includes('Google AI Studio')) ||
+            !parsed.some((w) => w.id === 'hafta-12' && w.title?.includes('GitHub'));
+
           return parsed.map((w) => {
+            if (needsReorder6To12 && reorderedIds.has(w.id)) {
+              return initialMap.get(w.id) || w;
+            }
+            if (needsReorder6To12 && w.id === 'hafta-16' && w.samplePrompt?.includes('(Hafta 5-7)')) {
+              const latest16 = initialMap.get('hafta-16');
+              return latest16 ? { ...w, samplePrompt: latest16.samplePrompt } : w;
+            }
             if (w.id === 'hafta-5') {
               let changed = false;
               const nextKeyTools = (w.keyTools || []).map((t) => {

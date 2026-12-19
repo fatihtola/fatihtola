@@ -26,16 +26,16 @@ export const CURRICULUM_UNITS: UnitInfo[] = [
   {
     id: "unit-3",
     unitNumber: 3,
-    title: "3. ÜNİTE — YAPAY ZEKÂ DESTEKLİ WEB UYGULAMASI",
-    subtitle: "Google AI Studio ile uygulama geliştirme ve GitHub/Vercel ile canlı yayına alma.",
-    weekIds: ["hafta-6", "hafta-7"]
+    title: "3. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
+    subtitle: "Metinden video, 3B tasarım ve baskı, seslendirme, üretken video ile kısa film ve VR sanal gezi.",
+    weekIds: ["hafta-6", "hafta-7", "hafta-8", "hafta-9", "hafta-10"]
   },
   {
     id: "unit-4",
     unitNumber: 4,
-    title: "4. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
-    subtitle: "3B tasarım ve baskı, seslendirme, metinden video, üretken video ile kısa film ve VR sanal gezi.",
-    weekIds: ["hafta-8", "hafta-9", "hafta-10", "hafta-11", "hafta-12"]
+    title: "4. ÜNİTE — YAPAY ZEKÂ DESTEKLİ WEB UYGULAMASI",
+    subtitle: "Google AI Studio ile uygulama geliştirme ve GitHub/Vercel ile canlı yayına alma.",
+    weekIds: ["hafta-11", "hafta-12"]
   },
   {
     id: "unit-5",
@@ -347,77 +347,43 @@ export const INITIAL_WEEKS: WeekSession[] = [
   {
     id: "hafta-6",
     weekNumber: 6,
-    unitName: "3. ÜNİTE — YAPAY ZEKÂ DESTEKLİ WEB UYGULAMASI",
-    title: "Hafta 6 · Google AI Studio ile uygulama geliştirme",
-    topic: "Uygulama geliştirme",
-    appChain: "→ Google AI Studio → Google Stitch → v0.dev",
+    unitName: "3. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
+    title: "Hafta 6 · Lumen5 ile metinden video",
+    topic: "Metinden video",
+    appChain: "→ Lumen5 → ChatGPT/Claude → Padlet AI",
     duration: "40 Dakika (1 Ders Saati)",
-    category: "asistan",
-    targetOutput: "Çalışan Sokratik branş asistanı prototipi + modern web arayüz bileşenleri",
-    summary: "Son kullanıcıdan uygulama geliştirici kimliğine geçiş. Google AI Studio arayüzünde Gemini modellerini yapılandırma: Sistem Talimatı (System Instructions) yazarak modele branş kuralları ve Sokratik davranış kazandırma, Few-Shot örnek diyaloglar ekleme; Google Stitch ve v0.dev ile modern arayüz tasarımı kodlama.",
+    category: "multimodal",
+    targetOutput: "60-90 saniyelik mikro öğrenme ders videosu + Padlet sınıf etkileşim panosu",
+    summary: "Yazdığınız bir ders özetini veya veli bültenini saniyeler içinde dinamik bir eğitim videosuna dönüştürme. Lumen5 yapay zekâsı ile metni analiz etme, anahtar kavramlara uygun lisanslı video klipleri otomatik eşleştirme, müzik ve alt yazı ekleyerek mikro öğrenme videoları hazırlama; Padlet AI panosunda sınıf içi etkileşime açma.",
     learningOutcomes: [
-      "Sistem Talimatı (System Prompt) ile Kullanıcı İstem arasındaki temel farkı anlar ve Sokratik asistan tasarlar.",
-      "Model parametrelerini (Temperature, Top-P, Güvenlik filtreleri) sınıf ortamına göre ayarlar.",
-      "Google Stitch ve v0.dev ile metin komutlarından çalışan modern React ve web arayüzleri türetir."
+      "Ders notlarını 60-90 saniyelik odaklanmış mikro öğrenme video senaryolarına (Storyboard) indirger.",
+      "Lumen5 ile metinleri otomatik olarak sahnelere, stok videolara ve dinamik altyazılara dönüştürür.",
+      "Padlet AI ile üretilen videoları sınıf panolarına entegre ederek öğrenci yorumlarını toplar."
     ],
     sessionFlow: [
-      { minuteRange: "00-08 dk", activity: "AI Studio Mimarisi & Geliştirici Ortamı", description: "Chatbot vs Yapay Zekâ API'si, System Instructions ve rol modelleme." },
-      { minuteRange: "08-20 dk", activity: "Google AI Studio'da Sokratik Bot Yapılandırma", description: "Modele 'Sokratik Öğretmen Asistanı' rolü verme, kuralları ve yasakları tanımlama." },
-      { minuteRange: "20-30 dk", activity: "Few-Shot Örnek Diyaloglar Ekleme", description: "Öğrenci sorusu ve öğretmenin pedagojik rehber yanıtı örneklerini sisteme besleme." },
-      { minuteRange: "30-40 dk", activity: "Google Stitch & v0.dev ile Web Arayüzü", description: "Asistanın web sitesinde çalışacağı buton, girdi alanı ve mesajlaşma panelini kodlatma." }
+      { minuteRange: "00-08 dk", activity: "Mikro Öğrenme & Video Pedagojisi", description: "Kısa dikkat süreleri, 60-90 saniye kuralı ve metin-video dönüşüm mimarisi." },
+      { minuteRange: "08-20 dk", activity: "Ders Notunu Lumen5'e Aktarma ve Sahneleme", description: "Metni yapıştırma, yapay zekânın uygun video parçalarını seçmesi ve zamanlama." },
+      { minuteRange: "20-30 dk", activity: "Sahne Düzenleme, Renkler ve Müzik Seçimi", description: "Vurgu renkleri belirleme, font büyüklüğü ve pedagojik tempoda fon müziği ekleme." },
+      { minuteRange: "30-40 dk", activity: "Video Render & Padlet AI Sınıf Panosu", description: "Videonun kaydedilmesi ve Padlet sınıf duvarında öğrenci etkileşimine açılması." }
     ],
     keyTools: [
-      { name: "Google AI Studio", url: "https://aistudio.google.com", purpose: "Gemini modelleriyle profesyonel prototipleme ve System Prompt tanımlama" },
-      { name: "Google Stitch", url: "https://stitch.withgoogle.com", purpose: "Tasarım ve arayüz prototipleme araçları" },
-      { name: "v0.dev", url: "https://v0.dev", purpose: "Metin komutlarından dakikalar içinde modern React ve Tailwind arayüzü üretme" }
+      { name: "Lumen5", url: "https://lumen5.com", purpose: "Metinden otomatik sahnelemeli eğitim videosu üreticisi" },
+      { name: "ChatGPT / Claude", url: "https://chatgpt.com", purpose: "60 saniyelik storyboard ve sahne metinleri hazırlama" },
+      { name: "Padlet AI", url: "https://padlet.com", purpose: "Yapay zekâ destekli interaktif sınıf panosu ve öğrenci duvarı" }
     ],
-    practicalExercise: "Kendi branşınız için öğrenciye cevabı direkt söylemeyen, ipuçlarıyla doğru cevabı bulduran bir 'Sokratik Asistan' sistem talimatı yazıp Google AI Studio'da test edin.",
-    samplePrompt: "System Instruction (Google AI Studio): 'Sen [Branşınız] dersi için tasarlanmış şefkatli ve bilge bir Sokratik Öğretmen Asistanısın.\nKurallar:\n1. Öğrenci ne sorarsa sorsun ASLA cevabı doğrudan söyleme.\n2. Öğrencinin sorusunu parçala ve ona doğru cevabı bulduracak ilk ipucu sorusunu yönelt.\n3. Yanıtların 2 cümleyi geçmesin, samimi ve teşvik edici bir Türkçe kullan.\n4. Öğrenci doğru yanıta ulaştığında tebrik et ve pekiştirici 1 soru sor.'",
+    practicalExercise: "Dersinizin 1 ünitesi için öğrencilere veya velilere yönelik 60 saniyelik bir özet video oluşturun ve MP4 formatında indirin.",
+    samplePrompt: "Lumen5 Senaryo İstemi: '60 saniyelik bir eğitim videosu için storyboard hazırla. Konu: [Konu Başlığı]. Hedef Kitle: [Sınıf Seviyesi]. Format: 5 sahne halinde; her sahnede ekranda belirecek en fazla 8 kelimelik vurucu metin, önerilen arka plan video tipi ve sahne süresini belirt.'",
     materials: [
-      { title: "Google AI Studio Sistem Talimatı (System Prompt) Tasarım Kılavuzu", type: "belge" },
-      { title: "Eğitimde Sokratik Yapay Zekâ Diyalog Örnekleri", type: "sablon" }
+      { title: "Lumen5 Hızlı Video Üretim Kılavuzu", type: "link" },
+      { title: "Mikro Öğrenme Video Senaryo Şablonu", type: "sablon" }
     ],
-    notes: "AI Studio'da geliştirilen modeller API anahtarı ile okul web sitelerine veya mobil uygulamalara kolaylıkla entegre edilebilir."
+    notes: "Videolardaki yazıların akıllı tahtadan ve telefon ekranından rahatça okunabilmesi için sahne başına metin miktarı az tutulmalıdır."
   },
   {
     id: "hafta-7",
     weekNumber: 7,
-    unitName: "3. ÜNİTE — YAPAY ZEKÂ DESTEKLİ WEB UYGULAMASI",
-    title: "Hafta 7 · GitHub ve Vercel ile yayınlama",
-    topic: "Yayınlama",
-    appChain: "→ GitHub → Vercel",
-    duration: "40 Dakika (1 Ders Saati)",
-    category: "proje",
-    targetOutput: "İnternette herkesin erişebileceği canlı web uygulaması linki (...vercel.app) + sınıf QR kodu",
-    summary: "Geliştirilen eğitim teknolojisi web uygulamasını tüm dünyaya açma süreci. Kod dosyalarını GitHub üzerinde bir proje deposunda (Repository) toplama; Vercel platformuna bağlayarak tek tıkla ücretsiz, güvenli (HTTPS) ve hızlı bir web sitesi olarak canlıya alma; oluşturulan linki QR kodla sınıf ve zümre ile paylaşma.",
-    learningOutcomes: [
-      "Açık kaynak ve sürüm kontrol platformu GitHub'ın temel mantığını (Repository, Commit) kavrar.",
-      "Vercel ile GitHub deposunu birbirine bağlayarak sunucu yönetmeden anında canlı web yayını (Deploy) yapar.",
-      "Kendi geliştirdiği yapay zekâ aracının internet adresini (URL) öğrencilerine ve meslektaşlarına güvenle ulaştırır."
-    ],
-    sessionFlow: [
-      { minuteRange: "00-08 dk", activity: "Bulut Dağıtımı & Alan Adı Mantığı", description: "Web siteleri internette nasıl yaşar? GitHub ve Vercel iş birliğinin temelleri." },
-      { minuteRange: "08-20 dk", activity: "GitHub Deposu (Repository) Oluşturma", description: "Yeni repo açma, web uygulama dosyalarını yükleme ve README hazırlama." },
-      { minuteRange: "20-30 dk", activity: "Vercel ile Tek Tıkla Canlıya Alma (Deploy)", description: "GitHub hesabını Vercel'e bağlama, build ayarlarını onaylama ve '...vercel.app' linkini alma." },
-      { minuteRange: "30-40 dk", activity: "Canlı Yayın & QR Kod ile Sınıf Testi", description: "Linkin akıllı telefonlarda açılması, zümre öğretmenleriyle test edilmesi." }
-    ],
-    keyTools: [
-      { name: "GitHub", url: "https://github.com", purpose: "Kod depolama, sürüm kontrol ve açık kaynak paylaşımı" },
-      { name: "Vercel", url: "https://vercel.com", purpose: "GitHub projelerini anında canlı web sitesine dönüştüren sunucusuz bulut platformu" }
-    ],
-    practicalExercise: "6. haftada oluşturduğunuz asistan veya web materyalini GitHub deposuna yükleyip Vercel ile canlıya alın; oluşturduğunuz linki QR koda dönüştürün.",
-    samplePrompt: "README Markdown İstemi: '[Uygulama Adı] için profesyonel bir GitHub README.md dosyası hazırla. Başlık, amaç, öğretmen ve öğrenci kullanım adımları, ekran görüntüsü yeri ve lisans bilgilerini içersin.'",
-    materials: [
-      { title: "GitHub & Vercel Tek Tıkla Dağıtım Kılavuzu", type: "belge" },
-      { title: "Web Uygulaması Paylaşım ve QR Kod Şablonu", type: "sablon" }
-    ],
-    notes: "Vercel dağıtımları tamamen ücretsiz olup her kod güncellemesinde otomatik olarak güncellenir."
-  },
-  {
-    id: "hafta-8",
-    weekNumber: 8,
-    unitName: "4. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
-    title: "Hafta 8 · Tinkercad ile 3B tasarım ve baskı",
+    unitName: "3. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
+    title: "Hafta 7 · Tinkercad ile 3B tasarım ve baskı",
     topic: "3B tasarım ve baskı",
     appChain: "→ Tinkercad → Bambu Studio/Cura → 3B yazıcı → Meshy/Tripo",
     duration: "40 Dakika (1 Ders Saati)",
@@ -451,10 +417,10 @@ export const INITIAL_WEEKS: WeekSession[] = [
     notes: "Laboratuvarda 3B yazıcı bulunmayan okullarda Tinkercad içindeki AR (Artırılmış Gerçeklik) görüntüleme modu kullanılabilir."
   },
   {
-    id: "hafta-9",
-    weekNumber: 9,
-    unitName: "4. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
-    title: "Hafta 9 · Seslendirme: Yazıyı sese çevirmek",
+    id: "hafta-8",
+    weekNumber: 8,
+    unitName: "3. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
+    title: "Hafta 8 · Seslendirme: Yazıyı sese çevirmek",
     topic: "Seslendirme",
     appChain: "→ ElevenLabs → Suno → Moises",
     duration: "40 Dakika (1 Ders Saati)",
@@ -486,45 +452,10 @@ export const INITIAL_WEEKS: WeekSession[] = [
     notes: "Üretilen sesler akıllı tahtada ders başlangıç zili veya ders sonu toparlanma müziği olarak da kullanılabilir."
   },
   {
-    id: "hafta-10",
-    weekNumber: 10,
-    unitName: "4. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
-    title: "Hafta 10 · Lumen5 ile metinden video",
-    topic: "Metinden video",
-    appChain: "→ Lumen5 → ChatGPT/Claude → Padlet AI",
-    duration: "40 Dakika (1 Ders Saati)",
-    category: "multimodal",
-    targetOutput: "60-90 saniyelik mikro öğrenme ders videosu + Padlet sınıf etkileşim panosu",
-    summary: "Yazdığınız bir ders özetini veya veli bültenini saniyeler içinde dinamik bir eğitim videosuna dönüştürme. Lumen5 yapay zekâsı ile metni analiz etme, anahtar kavramlara uygun lisanslı video klipleri otomatik eşleştirme, müzik ve alt yazı ekleyerek mikro öğrenme videoları hazırlama; Padlet AI panosunda sınıf içi etkileşime açma.",
-    learningOutcomes: [
-      "Ders notlarını 60-90 saniyelik odaklanmış mikro öğrenme video senaryolarına (Storyboard) indirger.",
-      "Lumen5 ile metinleri otomatik olarak sahnelere, stok videolara ve dinamik altyazılara dönüştürür.",
-      "Padlet AI ile üretilen videoları sınıf panolarına entegre ederek öğrenci yorumlarını toplar."
-    ],
-    sessionFlow: [
-      { minuteRange: "00-08 dk", activity: "Mikro Öğrenme & Video Pedagojisi", description: "Kısa dikkat süreleri, 60-90 saniye kuralı ve metin-video dönüşüm mimarisi." },
-      { minuteRange: "08-20 dk", activity: "Ders Notunu Lumen5'e Aktarma ve Sahneleme", description: "Metni yapıştırma, yapay zekânın uygun video parçalarını seçmesi ve zamanlama." },
-      { minuteRange: "20-30 dk", activity: "Sahne Düzenleme, Renkler ve Müzik Seçimi", description: "Vurgu renkleri belirleme, font büyüklüğü ve pedagojik tempoda fon müziği ekleme." },
-      { minuteRange: "30-40 dk", activity: "Video Render & Padlet AI Sınıf Panosu", description: "Videonun kaydedilmesi ve Padlet sınıf duvarında öğrenci etkileşimine açılması." }
-    ],
-    keyTools: [
-      { name: "Lumen5", url: "https://lumen5.com", purpose: "Metinden otomatik sahnelemeli eğitim videosu üreticisi" },
-      { name: "ChatGPT / Claude", url: "https://chatgpt.com", purpose: "60 saniyelik storyboard ve sahne metinleri hazırlama" },
-      { name: "Padlet AI", url: "https://padlet.com", purpose: "Yapay zekâ destekli interaktif sınıf panosu ve öğrenci duvarı" }
-    ],
-    practicalExercise: "Dersinizin 1 ünitesi için öğrencilere veya velilere yönelik 60 saniyelik bir özet video oluşturun ve MP4 formatında indirin.",
-    samplePrompt: "Lumen5 Senaryo İstemi: '60 saniyelik bir eğitim videosu için storyboard hazırla. Konu: [Konu Başlığı]. Hedef Kitle: [Sınıf Seviyesi]. Format: 5 sahne halinde; her sahnede ekranda belirecek en fazla 8 kelimelik vurucu metin, önerilen arka plan video tipi ve sahne süresini belirt.'",
-    materials: [
-      { title: "Lumen5 Hızlı Video Üretim Kılavuzu", type: "link" },
-      { title: "Mikro Öğrenme Video Senaryo Şablonu", type: "sablon" }
-    ],
-    notes: "Videolardaki yazıların akıllı tahtadan ve telefon ekranından rahatça okunabilmesi için sahne başına metin miktarı az tutulmalıdır."
-  },
-  {
-    id: "hafta-11",
-    weekNumber: 11,
-    unitName: "4. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
-    title: "Hafta 11 · Üretken video ile kısa eğitim videosu",
+    id: "hafta-9",
+    weekNumber: 9,
+    unitName: "3. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
+    title: "Hafta 9 · Üretken video ile kısa eğitim videosu",
     topic: "Üretken video ile kısa film",
     appChain: "→ Google Flow/Veo → Kling → Gemini → Canva → Book Creator",
     duration: "40 Dakika (1 Ders Saati)",
@@ -558,10 +489,10 @@ export const INITIAL_WEEKS: WeekSession[] = [
     notes: "Üretken video araçlarında kısa ve net hareket tanımları (slow zoom, pan) daha tutarlı sonuçlar verir."
   },
   {
-    id: "hafta-12",
-    weekNumber: 12,
-    unitName: "4. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
-    title: "Hafta 12 · VR gözlük kullanımı ve sınıf uygulamaları",
+    id: "hafta-10",
+    weekNumber: 10,
+    unitName: "3. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
+    title: "Hafta 10 · VR gözlük kullanımı ve sınıf uygulamaları",
     topic: "VR gözlük ve sanal gezi",
     appChain: "→ VR gözlük → Google Arts & Culture → Google Earth → YouTube 360° → Skybox AI",
     duration: "40 Dakika (1 Ders Saati)",
@@ -594,6 +525,75 @@ export const INITIAL_WEEKS: WeekSession[] = [
       { title: "VR Sanal Gezi Gözlem ve Keşif Kâğıdı Şablonu", type: "sablon" }
     ],
     notes: "VR gözlüğü bulunmayan sınıflarda 360 derece panoramalar akıllı tahtada fareyle döndürülerek tüm sınıfla interaktif şekilde gezilebilir."
+  },
+  {
+    id: "hafta-11",
+    weekNumber: 11,
+    unitName: "4. ÜNİTE — YAPAY ZEKÂ DESTEKLİ WEB UYGULAMASI",
+    title: "Hafta 11 · Google AI Studio ile uygulama geliştirme",
+    topic: "Uygulama geliştirme",
+    appChain: "→ Google AI Studio → Google Stitch → v0.dev",
+    duration: "40 Dakika (1 Ders Saati)",
+    category: "asistan",
+    targetOutput: "Çalışan Sokratik branş asistanı prototipi + modern web arayüz bileşenleri",
+    summary: "Son kullanıcıdan uygulama geliştirici kimliğine geçiş. Google AI Studio arayüzünde Gemini modellerini yapılandırma: Sistem Talimatı (System Instructions) yazarak modele branş kuralları ve Sokratik davranış kazandırma, Few-Shot örnek diyaloglar ekleme; Google Stitch ve v0.dev ile modern arayüz tasarımı kodlama.",
+    learningOutcomes: [
+      "Sistem Talimatı (System Prompt) ile Kullanıcı İstem arasındaki temel farkı anlar ve Sokratik asistan tasarlar.",
+      "Model parametrelerini (Temperature, Top-P, Güvenlik filtreleri) sınıf ortamına göre ayarlar.",
+      "Google Stitch ve v0.dev ile metin komutlarından çalışan modern React ve web arayüzleri türetir."
+    ],
+    sessionFlow: [
+      { minuteRange: "00-08 dk", activity: "AI Studio Mimarisi & Geliştirici Ortamı", description: "Chatbot vs Yapay Zekâ API'si, System Instructions ve rol modelleme." },
+      { minuteRange: "08-20 dk", activity: "Google AI Studio'da Sokratik Bot Yapılandırma", description: "Modele 'Sokratik Öğretmen Asistanı' rolü verme, kuralları ve yasakları tanımlama." },
+      { minuteRange: "20-30 dk", activity: "Few-Shot Örnek Diyaloglar Ekleme", description: "Öğrenci sorusu ve öğretmenin pedagojik rehber yanıtı örneklerini sisteme besleme." },
+      { minuteRange: "30-40 dk", activity: "Google Stitch & v0.dev ile Web Arayüzü", description: "Asistanın web sitesinde çalışacağı buton, girdi alanı ve mesajlaşma panelini kodlatma." }
+    ],
+    keyTools: [
+      { name: "Google AI Studio", url: "https://aistudio.google.com", purpose: "Gemini modelleriyle profesyonel prototipleme ve System Prompt tanımlama" },
+      { name: "Google Stitch", url: "https://stitch.withgoogle.com", purpose: "Tasarım ve arayüz prototipleme araçları" },
+      { name: "v0.dev", url: "https://v0.dev", purpose: "Metin komutlarından dakikalar içinde modern React ve Tailwind arayüzü üretme" }
+    ],
+    practicalExercise: "Kendi branşınız için öğrenciye cevabı direkt söylemeyen, ipuçlarıyla doğru cevabı bulduran bir 'Sokratik Asistan' sistem talimatı yazıp Google AI Studio'da test edin.",
+    samplePrompt: "System Instruction (Google AI Studio): 'Sen [Branşınız] dersi için tasarlanmış şefkatli ve bilge bir Sokratik Öğretmen Asistanısın.\nKurallar:\n1. Öğrenci ne sorarsa sorsun ASLA cevabı doğrudan söyleme.\n2. Öğrencinin sorusunu parçala ve ona doğru cevabı bulduracak ilk ipucu sorusunu yönelt.\n3. Yanıtların 2 cümleyi geçmesin, samimi ve teşvik edici bir Türkçe kullan.\n4. Öğrenci doğru yanıta ulaştığında tebrik et ve pekiştirici 1 soru sor.'",
+    materials: [
+      { title: "Google AI Studio Sistem Talimatı (System Prompt) Tasarım Kılavuzu", type: "belge" },
+      { title: "Eğitimde Sokratik Yapay Zekâ Diyalog Örnekleri", type: "sablon" }
+    ],
+    notes: "AI Studio'da geliştirilen modeller API anahtarı ile okul web sitelerine veya mobil uygulamalara kolaylıkla entegre edilebilir."
+  },
+  {
+    id: "hafta-12",
+    weekNumber: 12,
+    unitName: "4. ÜNİTE — YAPAY ZEKÂ DESTEKLİ WEB UYGULAMASI",
+    title: "Hafta 12 · GitHub ve Vercel ile yayınlama",
+    topic: "Yayınlama",
+    appChain: "→ GitHub → Vercel",
+    duration: "40 Dakika (1 Ders Saati)",
+    category: "proje",
+    targetOutput: "İnternette herkesin erişebileceği canlı web uygulaması linki (...vercel.app) + sınıf QR kodu",
+    summary: "Geliştirilen eğitim teknolojisi web uygulamasını tüm dünyaya açma süreci. Kod dosyalarını GitHub üzerinde bir proje deposunda (Repository) toplama; Vercel platformuna bağlayarak tek tıkla ücretsiz, güvenli (HTTPS) ve hızlı bir web sitesi olarak canlıya alma; oluşturulan linki QR kodla sınıf ve zümre ile paylaşma.",
+    learningOutcomes: [
+      "Açık kaynak ve sürüm kontrol platformu GitHub'ın temel mantığını (Repository, Commit) kavrar.",
+      "Vercel ile GitHub deposunu birbirine bağlayarak sunucu yönetmeden anında canlı web yayını (Deploy) yapar.",
+      "Kendi geliştirdiği yapay zekâ aracının internet adresini (URL) öğrencilerine ve meslektaşlarına güvenle ulaştırır."
+    ],
+    sessionFlow: [
+      { minuteRange: "00-08 dk", activity: "Bulut Dağıtımı & Alan Adı Mantığı", description: "Web siteleri internette nasıl yaşar? GitHub ve Vercel iş birliğinin temelleri." },
+      { minuteRange: "08-20 dk", activity: "GitHub Deposu (Repository) Oluşturma", description: "Yeni repo açma, web uygulama dosyalarını yükleme ve README hazırlama." },
+      { minuteRange: "20-30 dk", activity: "Vercel ile Tek Tıkla Canlıya Alma (Deploy)", description: "GitHub hesabını Vercel'e bağlama, build ayarlarını onaylama ve '...vercel.app' linkini alma." },
+      { minuteRange: "30-40 dk", activity: "Canlı Yayın & QR Kod ile Sınıf Testi", description: "Linkin akıllı telefonlarda açılması, zümre öğretmenleriyle test edilmesi." }
+    ],
+    keyTools: [
+      { name: "GitHub", url: "https://github.com", purpose: "Kod depolama, sürüm kontrol ve açık kaynak paylaşımı" },
+      { name: "Vercel", url: "https://vercel.com", purpose: "GitHub projelerini anında canlı web sitesine dönüştüren sunucusuz bulut platformu" }
+    ],
+    practicalExercise: "11. haftada oluşturduğunuz asistan veya web materyalini GitHub deposuna yükleyip Vercel ile canlıya alın; oluşturduğunuz linki QR koda dönüştürün.",
+    samplePrompt: "README Markdown İstemi: '[Uygulama Adı] için profesyonel bir GitHub README.md dosyası hazırla. Başlık, amaç, öğretmen ve öğrenci kullanım adımları, ekran görüntüsü yeri ve lisans bilgilerini içersin.'",
+    materials: [
+      { title: "GitHub & Vercel Tek Tıkla Dağıtım Kılavuzu", type: "belge" },
+      { title: "Web Uygulaması Paylaşım ve QR Kod Şablonu", type: "sablon" }
+    ],
+    notes: "Vercel dağıtımları tamamen ücretsiz olup her kod güncellemesinde otomatik olarak güncellenir."
   },
   {
     id: "hafta-13",
@@ -735,7 +735,7 @@ export const INITIAL_WEEKS: WeekSession[] = [
       { name: "Mapify", url: "https://mapify.so", purpose: "Her türlü içerikten tek tıkla yapay zekâlı zihin haritası üretimi" }
     ],
     practicalExercise: "16 haftalık eğitim sürecinde geliştirdiğiniz en başarılı çalışmayı Gamma ve Napkin ile 5 slaytlık bir portfolyo sunumuna dönüştürün ve okul arşivine ekleyin.",
-    samplePrompt: "Gamma Sunum İstemi: 'Konu: [Branşınız] Yapay Zekâ ve Eğitim Teknolojileri Dönem Portfolyosu.\nHedef Kitle: Okul öğretmenleri ve zümre arkadaşları.\nİçerik:\n1. Başlık ve Giriş\n2. Materyal Üretimi: Platformlar ve Kaynaklı Üretim (Hafta 1-4)\n3. Görsel Üretim & AI Web Uygulaması (Hafta 5-7)\n4. Tasarım, Ses, Görüntü ve VR (Hafta 8-12)\n5. Kodlama, Robotik ve Elektronik (Hafta 13-15)\n6. Süreç Değerlendirmesi ve Kapanış\nFormat: 6 slaytlık modern ve canlı bir Gamma sunumu taslağı hazırla.'",
+    samplePrompt: "Gamma Sunum İstemi: 'Konu: [Branşınız] Yapay Zekâ ve Eğitim Teknolojileri Dönem Portfolyosu.\nHedef Kitle: Okul öğretmenleri ve zümre arkadaşları.\nİçerik:\n1. Başlık ve Giriş\n2. Materyal Üretimi: Platformlar ve Kaynaklı Üretim (Hafta 1-4)\n3. Görsel Üretim, Tasarım, Ses, Görüntü ve VR (Hafta 5-10)\n4. Yapay Zekâ Destekli Web Uygulaması (Hafta 11-12)\n5. Kodlama, Robotik ve Elektronik (Hafta 13-15)\n6. Süreç Değerlendirmesi ve Kapanış\nFormat: 6 slaytlık modern ve canlı bir Gamma sunumu taslağı hazırla.'",
     materials: [
       { title: "Okulumuz Öğretmen Akademisi Katılım Belgesi", type: "belge" },
       { title: "Napkin.ai Hızlı İnfografik Rehberi", type: "link" }

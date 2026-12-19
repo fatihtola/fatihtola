@@ -148,8 +148,18 @@ export async function seedGroups(groups: TeacherGroup[]): Promise<void> {
 let hasMigratedWeek4Poster = false;
 let hasMigratedWeek4Materials = false;
 let hasMigratedWeek5VisualCodes = false;
+let hasMigratedWeeks6To12Order = false;
 const WEEK4_GAME_TYPES_URL = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
 const WEEK5_VISUAL_CODES_URL = '/assets/aistudio/bransa_gore_kod_b0eb1766.html';
+const REORDERED_WEEK_IDS = new Set([
+  'hafta-6',
+  'hafta-7',
+  'hafta-8',
+  'hafta-9',
+  'hafta-10',
+  'hafta-11',
+  'hafta-12',
+]);
 const REMOVED_WEEK4_MATERIAL_TITLES = new Set([
   'Claude Hazır İstemler (Oyun, Belge, Tasarım, Plan)',
   'İlk Taslağı Düzelttirme ve 3 Değişmez Kural Kontrol Listesi',
@@ -176,10 +186,44 @@ export function subscribeToCurriculum(
         onData(initialFallback);
       } else {
         const changedWeeks: WeekSession[] = [];
-        const fallbackWeek4 = initialFallback.find((w) => w.id === 'hafta-4');
+        const fallbackMap = new Map(initialFallback.map((w) => [w.id, w]));
+        const fallbackWeek4 = fallbackMap.get('hafta-4');
         const gameTypesMaterial = fallbackWeek4?.materials.find((m) => m.url === WEEK4_GAME_TYPES_URL);
+        const needsWeeks6To12Reorder =
+          !snapshot.docs.some((d) => d.id === 'hafta-6' && (d.data() as any)?.title?.includes('Lumen5')) ||
+          !snapshot.docs.some((d) => d.id === 'hafta-7' && (d.data() as any)?.title?.includes('Tinkercad')) ||
+          !snapshot.docs.some((d) => d.id === 'hafta-8' && (d.data() as any)?.title?.includes('Seslendirme')) ||
+          !snapshot.docs.some((d) => d.id === 'hafta-11' && (d.data() as any)?.title?.includes('Google AI Studio')) ||
+          !snapshot.docs.some((d) => d.id === 'hafta-12' && (d.data() as any)?.title?.includes('GitHub'));
+
         const loadedWeeks = snapshot.docs.map((d) => {
           const raw = d.data() as WeekSession;
+          if (needsWeeks6To12Reorder && REORDERED_WEEK_IDS.has(d.id)) {
+            const replacement = fallbackMap.get(d.id);
+            if (replacement) {
+              if (!hasMigratedWeeks6To12Order) {
+                changedWeeks.push(replacement);
+              }
+              return replacement;
+            }
+          }
+          if (
+            d.id === 'hafta-16' &&
+            needsWeeks6To12Reorder &&
+            raw.samplePrompt?.includes('(Hafta 5-7)')
+          ) {
+            const replacement16 = fallbackMap.get('hafta-16');
+            if (replacement16) {
+              const updated16: WeekSession = {
+                ...raw,
+                samplePrompt: replacement16.samplePrompt,
+              };
+              if (!hasMigratedWeeks6To12Order) {
+                changedWeeks.push(updated16);
+              }
+              return updated16;
+            }
+          }
           if (
             d.id === 'hafta-4' &&
             fallbackWeek4?.posterDetails &&
@@ -263,6 +307,9 @@ export function subscribeToCurriculum(
           }
           return migrated.data;
         });
+        if (needsWeeks6To12Reorder && !hasMigratedWeeks6To12Order) {
+          hasMigratedWeeks6To12Order = true;
+        }
         // Sort by weekNumber
         loadedWeeks.sort((a, b) => a.weekNumber - b.weekNumber);
         onData(loadedWeeks);
