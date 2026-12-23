@@ -149,8 +149,16 @@ let hasMigratedWeek4Poster = false;
 let hasMigratedWeek4Materials = false;
 let hasMigratedWeek5VisualCodes = false;
 let hasMigratedWeeks6To12Order = false;
+let hasMigratedWeek6Tools = false;
 const WEEK4_GAME_TYPES_URL = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
 const WEEK5_VISUAL_CODES_URL = '/assets/aistudio/bransa_gore_kod_b0eb1766.html';
+const WEEK6_PADLET_URL = 'https://padlet.com/fatihtola1/egitim-teknolojileri-s026nd701dj3blmju7dh';
+const WEEK6_APP_CHAIN = '→ Lumen5 → MagicSchool.ai → Padlet AI';
+const WEEK6_MAGICSCHOOL_TOOL = {
+  name: 'MagicSchool.ai',
+  url: 'https://magicschool.ai',
+  purpose: '60+ hazır pedagojik öğretmen asistanı ile ders özeti ve senaryo üretimi',
+};
 const REORDERED_WEEK_IDS = new Set([
   'hafta-6',
   'hafta-7',
@@ -299,6 +307,41 @@ export function subscribeToCurriculum(
                 changedWeeks.push(updatedWeek5);
               }
               return updatedWeek5;
+            }
+          }
+          if (d.id === 'hafta-6') {
+            let week6Changed = false;
+            let nextAppChain = raw.appChain;
+            if (raw.appChain && raw.appChain.includes('ChatGPT/Claude')) {
+              nextAppChain = WEEK6_APP_CHAIN;
+              week6Changed = true;
+            }
+            const nextKeyTools = (raw.keyTools || []).map((t) => {
+              if (t.name === 'Padlet AI' && t.url !== WEEK6_PADLET_URL) {
+                week6Changed = true;
+                return { ...t, url: WEEK6_PADLET_URL };
+              }
+              if (
+                t.name === 'ChatGPT / Claude' ||
+                t.name === 'ChatGPT/Claude' ||
+                (t.url === 'https://chatgpt.com' && t.name.toLowerCase().includes('chatgpt'))
+              ) {
+                week6Changed = true;
+                return WEEK6_MAGICSCHOOL_TOOL;
+              }
+              return t;
+            });
+            if (week6Changed) {
+              const updatedWeek6: WeekSession = {
+                ...raw,
+                appChain: nextAppChain,
+                keyTools: nextKeyTools,
+              };
+              if (!hasMigratedWeek6Tools) {
+                hasMigratedWeek6Tools = true;
+                changedWeeks.push(updatedWeek6);
+              }
+              return updatedWeek6;
             }
           }
           const migrated = migrateNotebookLMInData(raw);

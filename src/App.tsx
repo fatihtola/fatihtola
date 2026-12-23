@@ -108,6 +108,7 @@ export default function App() {
           const latestWeek4 = initialMap.get('hafta-4');
           const gameTypesUrl = '/assets/aistudio/E_itsel_Oyun_T_rleri_18a939e0.png';
           const visualCodesUrl = '/assets/aistudio/bransa_gore_kod_b0eb1766.html';
+          const week6PadletUrl = 'https://padlet.com/fatihtola1/egitim-teknolojileri-s026nd701dj3blmju7dh';
           const gameTypesMaterial = latestWeek4?.materials.find((m) => m.url === gameTypesUrl);
           const removedTitles = new Set([
             'Claude Hazır İstemler (Oyun, Belge, Tasarım, Plan)',
@@ -124,6 +125,34 @@ export default function App() {
           return parsed.map((w) => {
             if (needsReorder6To12 && reorderedIds.has(w.id)) {
               return initialMap.get(w.id) || w;
+            }
+            if (w.id === 'hafta-6') {
+              let changed = false;
+              let nextAppChain = w.appChain;
+              if (w.appChain && w.appChain.includes('ChatGPT/Claude')) {
+                nextAppChain = '→ Lumen5 → MagicSchool.ai → Padlet AI';
+                changed = true;
+              }
+              const nextKeyTools = (w.keyTools || []).map((t) => {
+                if (t.name === 'Padlet AI' && t.url !== week6PadletUrl) {
+                  changed = true;
+                  return { ...t, url: week6PadletUrl };
+                }
+                if (
+                  t.name === 'ChatGPT / Claude' ||
+                  t.name === 'ChatGPT/Claude' ||
+                  (t.url === 'https://chatgpt.com' && t.name.toLowerCase().includes('chatgpt'))
+                ) {
+                  changed = true;
+                  return {
+                    name: 'MagicSchool.ai',
+                    url: 'https://magicschool.ai',
+                    purpose: '60+ hazır pedagojik öğretmen asistanı ile ders özeti ve senaryo üretimi',
+                  };
+                }
+                return t;
+              });
+              return changed ? { ...w, appChain: nextAppChain, keyTools: nextKeyTools } : w;
             }
             if (needsReorder6To12 && w.id === 'hafta-16' && w.samplePrompt?.includes('(Hafta 5-7)')) {
               const latest16 = initialMap.get('hafta-16');

@@ -350,7 +350,7 @@ export const INITIAL_WEEKS: WeekSession[] = [
     unitName: "3. ÜNİTE — TASARIM, SES VE GÖRÜNTÜ",
     title: "Hafta 6 · Lumen5 ile metinden video",
     topic: "Metinden video",
-    appChain: "→ Lumen5 → ChatGPT/Claude → Padlet AI",
+    appChain: "→ Lumen5 → MagicSchool.ai → Padlet AI",
     duration: "40 Dakika (1 Ders Saati)",
     category: "multimodal",
     targetOutput: "60-90 saniyelik mikro öğrenme ders videosu + Padlet sınıf etkileşim panosu",
@@ -368,8 +368,8 @@ export const INITIAL_WEEKS: WeekSession[] = [
     ],
     keyTools: [
       { name: "Lumen5", url: "https://lumen5.com", purpose: "Metinden otomatik sahnelemeli eğitim videosu üreticisi" },
-      { name: "ChatGPT / Claude", url: "https://chatgpt.com", purpose: "60 saniyelik storyboard ve sahne metinleri hazırlama" },
-      { name: "Padlet AI", url: "https://padlet.com", purpose: "Yapay zekâ destekli interaktif sınıf panosu ve öğrenci duvarı" }
+      { name: "MagicSchool.ai", url: "https://magicschool.ai", purpose: "60+ hazır pedagojik öğretmen asistanı ile ders özeti ve senaryo üretimi" },
+      { name: "Padlet AI", url: "https://padlet.com/fatihtola1/egitim-teknolojileri-s026nd701dj3blmju7dh", purpose: "Yapay zekâ destekli interaktif sınıf panosu ve öğrenci duvarı" }
     ],
     practicalExercise: "Dersinizin 1 ünitesi için öğrencilere veya velilere yönelik 60 saniyelik bir özet video oluşturun ve MP4 formatında indirin.",
     samplePrompt: "Lumen5 Senaryo İstemi: '60 saniyelik bir eğitim videosu için storyboard hazırla. Konu: [Konu Başlığı]. Hedef Kitle: [Sınıf Seviyesi]. Format: 5 sahne halinde; her sahnede ekranda belirecek en fazla 8 kelimelik vurucu metin, önerilen arka plan video tipi ve sahne süresini belirt.'",

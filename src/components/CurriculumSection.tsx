@@ -831,9 +831,9 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                                   <div
                                     key={idx}
                                     onClick={() => setHtmlDocModal({ url: t.url, title: t.name })}
-                                    className="flex items-center justify-between gap-2 text-xs p-2 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800/80 hover:border-blue-500/50 cursor-pointer transition-colors"
+                                    className="group flex items-center justify-between gap-2 text-xs p-2 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800/80 hover:border-blue-500/50 cursor-pointer transition-colors"
                                   >
-                                    <span className="font-semibold text-white hover:text-blue-300 transition-colors">
+                                    <span className="font-semibold text-white group-hover:text-blue-300 transition-colors">
                                       {t.name}
                                     </span>
                                     <span className="text-slate-400 text-[11px] hidden sm:inline truncate">
@@ -845,7 +845,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                                         e.stopPropagation();
                                         setHtmlDocModal({ url: t.url, title: t.name });
                                       }}
-                                      className="text-blue-400 hover:text-blue-300 flex items-center gap-1 text-[11px] font-medium shrink-0"
+                                      className="text-blue-400 group-hover:text-blue-300 flex items-center gap-1 text-[11px] font-medium shrink-0 transition-colors"
                                     >
                                       <span>Aç</span>
                                       <Maximize2 className="w-3 h-3" />
@@ -853,19 +853,32 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                                   </div>
                                 );
                               }
+                              if (t.url) {
+                                return (
+                                  <a
+                                    key={idx}
+                                    href={t.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group flex items-center justify-between gap-2 text-xs p-2 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800/80 hover:border-blue-500/50 cursor-pointer transition-colors"
+                                  >
+                                    <span className="font-semibold text-white group-hover:text-blue-300 transition-colors">
+                                      {t.name}
+                                    </span>
+                                    <span className="text-slate-400 text-[11px] hidden sm:inline truncate">
+                                      {t.purpose}
+                                    </span>
+                                    <span className="text-blue-400 group-hover:text-blue-300 flex items-center gap-1 text-[11px] font-medium shrink-0 transition-colors">
+                                      <span>Aç</span>
+                                      <ExternalLink className="w-3 h-3" />
+                                    </span>
+                                  </a>
+                                );
+                              }
                               return (
                                 <div key={idx} className="flex items-center justify-between gap-2 text-xs p-2 rounded-lg bg-slate-900 border border-slate-800/80">
                                   <span className="font-semibold text-white">{t.name}</span>
                                   <span className="text-slate-400 text-[11px] hidden sm:inline truncate">{t.purpose}</span>
-                                  <a
-                                    href={t.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-blue-400 hover:text-blue-300 flex items-center gap-1 text-[11px] font-medium shrink-0"
-                                  >
-                                    <span>Aç</span>
-                                    <ExternalLink className="w-3 h-3" />
-                                  </a>
                                 </div>
                               );
                             })}
