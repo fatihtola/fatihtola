@@ -289,7 +289,7 @@ export function subscribeToCurriculum(
             const nextMaterials = (raw.materials || []).map((m) => {
               if (
                 m.title === '200+ Eğitim Görsel Kod Sözlüğü (TR-EN)' &&
-                m.url !== WEEK5_VISUAL_CODES_URL
+                !m.url
               ) {
                 week5Changed = true;
                 return { ...m, url: WEEK5_VISUAL_CODES_URL };

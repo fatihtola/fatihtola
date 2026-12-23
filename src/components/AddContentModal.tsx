@@ -3,9 +3,17 @@ import {
   X, 
   PlusCircle, 
   Save, 
-  Sparkles
+  FileText,
+  Trash2,
+  Plus
 } from 'lucide-react';
 import { WeekSession } from '../types';
+
+type MaterialDraft = {
+  title: string;
+  url: string;
+  type: 'link' | 'belge' | 'sablon';
+};
 
 interface AddContentModalProps {
   isOpen: boolean;
@@ -35,6 +43,7 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
   const [practicalExercise, setPracticalExercise] = useState('');
   const [samplePrompt, setSamplePrompt] = useState('');
   const [keyToolsText, setKeyToolsText] = useState('');
+  const [materials, setMaterials] = useState<MaterialDraft[]>([]);
 
   useEffect(() => {
     if (editingWeek) {
@@ -51,6 +60,13 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
       setPracticalExercise(editingWeek.practicalExercise);
       setSamplePrompt(editingWeek.samplePrompt);
       setKeyToolsText(editingWeek.keyTools.map(t => `${t.name} | ${t.url} | ${t.purpose}`).join('\n'));
+      setMaterials(
+        (editingWeek.materials || []).map((m) => ({
+          title: m.title || '',
+          url: m.url || '',
+          type: m.type || 'belge',
+        }))
+      );
     } else {
       setTitle('');
       setTopic('');
@@ -65,10 +81,36 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
       setPracticalExercise('');
       setSamplePrompt('');
       setKeyToolsText('');
+      setMaterials([]);
     }
   }, [editingWeek, totalWeeksCount, isOpen]);
 
   if (!isOpen) return null;
+
+  const handleAddMaterial = () => {
+    setMaterials((prev) => [...prev, { title: '', url: '', type: 'belge' }]);
+  };
+
+  const handleUpdateMaterial = (
+    index: number,
+    field: keyof MaterialDraft,
+    value: string
+  ) => {
+    setMaterials((prev) =>
+      prev.map((item, idx) =>
+        idx === index
+          ? {
+              ...item,
+              [field]: field === 'type' ? (value as MaterialDraft['type']) : value,
+            }
+          : item
+      )
+    );
+  };
+
+  const handleRemoveMaterial = (index: number) => {
+    setMaterials((prev) => prev.filter((_, idx) => idx !== index));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,6 +134,19 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
         };
       });
 
+    const cleanedMaterials = materials
+      .map((m) => ({
+        title: m.title.trim(),
+        url: m.url.trim(),
+        type: m.type,
+      }))
+      .filter((m) => m.title.length > 0)
+      .map((m) =>
+        m.url
+          ? { title: m.title, url: m.url, type: m.type }
+          : { title: m.title, type: m.type }
+      );
+
     const newWeek: WeekSession = {
       id: editingWeek ? editingWeek.id : `hafta-${Date.now()}`,
       weekNumber: Number(weekNumber) || 1,
@@ -114,7 +169,7 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
       keyTools: toolsArray.length > 0 ? toolsArray : [{ name: 'ChatGPT', url: 'https://chatgpt.com', purpose: 'Ders hazırlığı' }],
       practicalExercise: practicalExercise.trim() || 'Bu hafta öğrendiğiniz yöntemle kendi dersiniz için 1 adet materyal tasarlayın.',
       samplePrompt: samplePrompt.trim() || 'Rol: Deneyimli bir öğretmenisin.\nGörev: [Konu] için MEB müfredatına uygun ders materyali hazırla.',
-      materials: editingWeek?.materials || [{ title: 'Ders Şablonu', type: 'sablon' }],
+      materials: cleanedMaterials,
       notes: editingWeek?.notes,
       newToolOfTheWeek: editingWeek?.newToolOfTheWeek,
       posterImageUrl: editingWeek?.posterImageUrl,
@@ -322,6 +377,74 @@ export const AddContentModal: React.FC<AddContentModalProps> = ({
               placeholder={"Rol: [Branş] öğretmenisin...\nGörev: ...\nFormat: ..."}
               className="w-full bg-slate-950 text-xs text-slate-200 rounded-xl p-2.5 border border-slate-800 focus:outline-none focus:border-blue-500 font-mono"
             />
+          </div>
+
+          {/* Ek Belgeler & Şablonlar */}
+          <div className="space-y-2.5 pt-1">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-blue-400" />
+                <span>Ek Belgeler & Şablonlar</span>
+              </label>
+              <button
+                type="button"
+                onClick={handleAddMaterial}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 text-[11px] font-semibold transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Belge / Şablon Ekle</span>
+              </button>
+            </div>
+
+            {materials.length === 0 ? (
+              <div className="p-3 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-[11px] text-slate-500 text-center">
+                Henüz ek belge veya şablon eklenmedi. Eklemek için yukarıdaki butona tıklayın.
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {materials.map((mat, idx) => (
+                  <div
+                    key={idx}
+                    className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                      <input
+                        type="text"
+                        value={mat.title}
+                        onChange={(e) => handleUpdateMaterial(idx, 'title', e.target.value)}
+                        placeholder="Belge veya şablon başlığı..."
+                        className="sm:col-span-8 bg-slate-900 text-xs text-slate-200 rounded-lg px-2.5 py-2 border border-slate-800 focus:outline-none focus:border-blue-500"
+                      />
+                      <select
+                        value={mat.type}
+                        onChange={(e) => handleUpdateMaterial(idx, 'type', e.target.value)}
+                        className="sm:col-span-3 bg-slate-900 text-xs text-slate-200 rounded-lg px-2 py-2 border border-slate-800 focus:outline-none focus:border-blue-500"
+                      >
+                        <option value="belge">Belge</option>
+                        <option value="sablon">Şablon</option>
+                        <option value="link">Link</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveMaterial(idx)}
+                        className="sm:col-span-1 flex items-center justify-center p-2 rounded-lg bg-red-950/40 hover:bg-red-600/80 text-red-300 hover:text-white border border-red-900/40 transition-colors"
+                        title="Bu belgeyi kaldır"
+                        aria-label="Bu belgeyi kaldır"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={mat.url}
+                      onChange={(e) => handleUpdateMaterial(idx, 'url', e.target.value)}
+                      placeholder="Bağlantı URL (isteğe bağlı, örn: https://... veya /assets/...)"
+                      className="w-full bg-slate-900 text-[11px] font-mono text-slate-300 rounded-lg px-2.5 py-1.5 border border-slate-800 focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Actions */}
