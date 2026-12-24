@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   Calendar, 
   Clock, 
@@ -6,7 +6,8 @@ import {
   ChevronUp, 
   Copy, 
   Check, 
-  ExternalLink, 
+  ExternalLink,
+  Link2, 
   PlusCircle, 
   Edit3, 
   Trash2, 
@@ -43,6 +44,8 @@ interface CurriculumSectionProps {
   onDeleteWeek: (weekId: string) => void;
   isAdmin: boolean;
   onOpenAdminLogin: (reason?: string) => void;
+  linkedWeekParam?: string | null;
+  onClearLinkedWeek?: () => void;
 }
 
 export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
@@ -51,10 +54,13 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
   onEditWeek,
   onDeleteWeek,
   isAdmin,
-  onOpenAdminLogin
+  onOpenAdminLogin,
+  linkedWeekParam,
+  onClearLinkedWeek
 }) => {
   const [expandedWeekId, setExpandedWeekId] = useState<string | null>(null);
   const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
+  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -62,12 +68,112 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
   const [lightboxPoster, setLightboxPoster] = useState<{ url: string; title: string } | null>(null);
   const [htmlDocModal, setHtmlDocModal] = useState<{ url: string; title: string } | null>(null);
   const htmlIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const lastAppliedLinkRef = useRef<string | null>(null);
 
   const isLocalHtmlUrl = (url?: string) =>
     Boolean(url && url.startsWith('/') && /\.html?(\?.*)?$/i.test(url));
 
-  const toggleWeek = (id: string) => {
-    setExpandedWeekId(prev => prev === id ? null : id);
+  const getWeekQueryValue = (week: WeekSession) => {
+    const sameNumberCount = weeks.filter((w) => w.weekNumber === week.weekNumber).length;
+    return sameNumberCount === 1 ? String(week.weekNumber) : week.id;
+  };
+
+  const syncUrlWithWeek = (weekParam: string | null) => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('week');
+      if (weekParam) {
+        url.searchParams.set('hafta', weekParam);
+      } else {
+        url.searchParams.delete('hafta');
+      }
+      if (url.hash && /^#?(hafta|week)[-=]/i.test(url.hash)) {
+        url.hash = '';
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
+  };
+
+  const buildShareUrl = (weekParam: string) => {
+    try {
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.hash = '';
+      url.searchParams.set('hafta', weekParam);
+      return url.toString();
+    } catch {
+      return `${window.location.origin}${window.location.pathname}?hafta=${encodeURIComponent(weekParam)}`;
+    }
+  };
+
+  const handleCopyShareLink = async (e: React.MouseEvent, id: string, weekParam: string) => {
+    e.stopPropagation();
+    const shareUrl = buildShareUrl(weekParam);
+    const success = await copyTextToClipboard(shareUrl);
+    if (success) {
+      setCopiedLinkId(id);
+      setTimeout(() => setCopiedLinkId((prev) => (prev === id ? null : prev)), 2500);
+    }
+  };
+
+  // Auto-open and scroll to the week specified in URL (?hafta=5, #hafta-5, etc.)
+  useEffect(() => {
+    if (!linkedWeekParam) {
+      lastAppliedLinkRef.current = null;
+      return;
+    }
+    const normalized = linkedWeekParam.trim().toLowerCase();
+    if (!normalized || lastAppliedLinkRef.current === normalized) return;
+
+    if (normalized === '0' || normalized === 'hafta-0' || normalized === 'hazirlik') {
+      lastAppliedLinkRef.current = normalized;
+      setSelectedUnit('all');
+      setViewMode('cards');
+      setShowPrepSession(true);
+      setExpandedWeekId(null);
+      syncUrlWithWeek('0');
+      setTimeout(() => {
+        const el = document.getElementById('prep-session-card');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 120);
+      return;
+    }
+
+    const matched = weeks.find(
+      (w) =>
+        w.id.toLowerCase() === normalized ||
+        `hafta-${w.weekNumber}` === normalized ||
+        String(w.weekNumber) === normalized
+    );
+
+    if (matched) {
+      lastAppliedLinkRef.current = normalized;
+      setSelectedUnit('all');
+      setViewMode('cards');
+      setExpandedWeekId(matched.id);
+      syncUrlWithWeek(getWeekQueryValue(matched));
+      setTimeout(() => {
+        const el = document.getElementById(`week-session-card-${matched.id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 120);
+    }
+  }, [linkedWeekParam, weeks]);
+
+  const toggleWeek = (week: WeekSession) => {
+    setExpandedWeekId((prev) => {
+      const next = prev === week.id ? null : week.id;
+      if (next) {
+        syncUrlWithWeek(getWeekQueryValue(week));
+      } else {
+        syncUrlWithWeek(null);
+        onClearLinkedWeek?.();
+      }
+      return next;
+    });
   };
 
   const handleAddContentClick = () => {
@@ -169,9 +275,15 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
       </div>
 
       {/* Hazırlık Oturumu (0. Hafta — İsteğe Bağlı) Banner */}
-      <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/40 via-slate-900/60 to-blue-950/40 p-4 sm:p-5 transition-all">
+      <div id="prep-session-card" className="scroll-mt-24 rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/40 via-slate-900/60 to-blue-950/40 p-4 sm:p-5 transition-all">
         <div 
-          onClick={() => setShowPrepSession(!showPrepSession)}
+          onClick={() => {
+            setShowPrepSession((prev) => {
+              const next = !prev;
+              syncUrlWithWeek(next ? '0' : null);
+              return next;
+            });
+          }}
           className="flex items-start sm:items-center justify-between gap-3 cursor-pointer select-none"
         >
           <div className="flex items-start sm:items-center gap-3">
@@ -201,9 +313,35 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
               </div>
             </div>
           </div>
-          <button className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300 shrink-0 hover:bg-slate-700">
-            {showPrepSession ? <ChevronUp className="w-4 h-4 text-indigo-400" /> : <ChevronDown className="w-4 h-4" />}
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={(e) => handleCopyShareLink(e, 'prep-0', '0')}
+                className={`flex items-center gap-1.5 px-2.5 h-8 rounded-lg text-[11px] font-semibold border transition-colors ${
+                  copiedLinkId === 'prep-0'
+                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                    : 'bg-slate-800/90 hover:bg-slate-700 border-slate-700 text-slate-300 hover:text-white'
+                }`}
+                title="Hazırlık oturumu doğrudan bağlantısını kopyala"
+              >
+                {copiedLinkId === 'prep-0' ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="hidden sm:inline">Kopyalandı</span>
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="w-3.5 h-3.5 text-indigo-400" />
+                    <span className="hidden sm:inline">Bağlantı</span>
+                  </>
+                )}
+              </button>
+            )}
+            <button type="button" className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300 shrink-0 hover:bg-slate-700">
+              {showPrepSession ? <ChevronUp className="w-4 h-4 text-indigo-400" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
 
         {showPrepSession && (
@@ -351,6 +489,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                     onClick={() => {
                       setViewMode('cards');
                       setExpandedWeekId(week.id);
+                      syncUrlWithWeek(getWeekQueryValue(week));
                     }}
                   >
                     <td className="py-3.5 px-4">
@@ -403,6 +542,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                           e.stopPropagation();
                           setViewMode('cards');
                           setExpandedWeekId(week.id);
+                          syncUrlWithWeek(getWeekQueryValue(week));
                         }}
                         className="p-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white transition-colors"
                         title="Detaylı Kartı Aç"
@@ -440,7 +580,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                 <div
                   key={week.id}
                   id={`week-session-card-${week.id}`}
-                  className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                  className={`scroll-mt-24 rounded-2xl border transition-all duration-200 overflow-hidden ${
                     isExpanded
                       ? 'bg-slate-900/90 border-blue-600/60 shadow-xl'
                       : 'bg-slate-900/50 hover:bg-slate-900/80 border-slate-800 hover:border-slate-700'
@@ -448,7 +588,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                 >
                   {/* Accordion Header */}
                   <div
-                    onClick={() => toggleWeek(week.id)}
+                    onClick={() => toggleWeek(week)}
                     className="p-4 sm:p-5 cursor-pointer flex items-center justify-between gap-4 select-none"
                   >
                     <div className="flex items-start sm:items-center gap-3.5">
@@ -511,6 +651,30 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleCopyShareLink(e, week.id, getWeekQueryValue(week))}
+                          className={`flex items-center gap-1.5 px-2.5 h-8 rounded-lg text-[11px] font-semibold border transition-colors ${
+                            copiedLinkId === week.id
+                              ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                              : 'bg-slate-800/90 hover:bg-slate-700 border-slate-700 text-slate-300 hover:text-white'
+                          }`}
+                          title={`Hafta ${week.weekNumber} doğrudan bağlantısını kopyala`}
+                        >
+                          {copiedLinkId === week.id ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <span className="hidden sm:inline">Kopyalandı</span>
+                            </>
+                          ) : (
+                            <>
+                              <Link2 className="w-3.5 h-3.5 text-blue-400" />
+                              <span className="hidden sm:inline">Bağlantı</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                       <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300">
                         {isExpanded ? (
                           <ChevronUp className="w-4 h-4 text-blue-400" />

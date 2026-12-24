@@ -60,8 +60,30 @@ import {
   ShieldCheck
 } from 'lucide-react';
 
+function getWeekParamFromUrl(): string | null {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const queryVal = params.get('hafta') || params.get('week');
+    if (queryVal && queryVal.trim()) {
+      return queryVal.trim();
+    }
+    const hash = window.location.hash.replace(/^#/, '').trim();
+    if (!hash) return null;
+    if (/^hafta[-=]/i.test(hash)) {
+      return hash.replace(/^hafta[-=]/i, '').trim() || null;
+    }
+    if (/^week[-=]/i.test(hash)) {
+      return hash.replace(/^week[-=]/i, '').trim() || null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [linkedWeekParam, setLinkedWeekParam] = useState<string | null>(() => getWeekParamFromUrl());
+  const [activeTab, setActiveTab] = useState<string>(() => (getWeekParamFromUrl() ? 'curriculum' : 'overview'));
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isTrainerModalOpen, setIsTrainerModalOpen] = useState<boolean>(false);
   const [isAddContentModalOpen, setIsAddContentModalOpen] = useState<boolean>(false);
@@ -235,6 +257,40 @@ export default function App() {
       return SAMPLE_PROMPT_CATALOG;
     }
   });
+
+  // Listen for browser URL navigation (back/forward or hash changes) to deep-link directly to a week
+  useEffect(() => {
+    const handleLocationChange = () => {
+      const param = getWeekParamFromUrl();
+      if (param) {
+        setLinkedWeekParam(param);
+        setActiveTab('curriculum');
+      }
+    };
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
+  }, []);
+
+  // Clear ?hafta param from URL when navigating away from the curriculum tab
+  useEffect(() => {
+    if (activeTab !== 'curriculum') {
+      if (linkedWeekParam) {
+        setLinkedWeekParam(null);
+      }
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('hafta') || url.searchParams.has('week')) {
+          url.searchParams.delete('hafta');
+          url.searchParams.delete('week');
+          window.history.replaceState({}, '', url.toString());
+        }
+      } catch {}
+    }
+  }, [activeTab]);
 
   // Real-time Firestore sync for Teacher Groups
   useEffect(() => {
@@ -711,6 +767,8 @@ export default function App() {
                 onDeleteWeek={handleDeleteWeek}
                 isAdmin={isAdmin}
                 onOpenAdminLogin={handleOpenAdminLogin}
+                linkedWeekParam={linkedWeekParam}
+                onClearLinkedWeek={() => setLinkedWeekParam(null)}
               />
             )}
 
